@@ -35,6 +35,10 @@ Montaje de los cimientos del proyecto antes de la Fase 0.
 - **Graphify** integrado como mapa del proyecto para reducir consumo de tokens.
 - **`CLAUDE.md`** del proyecto con convenciones para cualquier colaborador
   (humano o IA).
+- **Skills del proyecto** (`.claude/skills/`): `atenea-phase` (guía de fases del
+  ROADMAP) y `atenea-design-check` (auditoría del sistema de diseño).
+- **Layout base** (Fase 0): sidebar + área principal fieles al mockup, con la
+  marca ATENEA.
 
 ---
 

@@ -161,3 +161,18 @@ Ver [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md) para local y producción.
 - Si una directriz entra en conflicto o se puede mejorar, **dilo antes de
   implementarlo**.
 - Mantén el CHANGELOG y esta guía al día cuando cambien convenciones o stack.
+
+---
+
+## 12. 🧩 Skills del proyecto
+
+En `.claude/skills/` (versionadas con el repo):
+
+- **`/atenea-phase`** — arranca y guía una fase del ROADMAP siguiendo las
+  convenciones (Graphify-first, diseño, tests, CHANGELOG, cierre de fase).
+- **`/atenea-design-check`** — audita que un componente respeta
+  `DESIGN_SYSTEM.md` y el mockup (tokens, tipografías, estados, a11y).
+
+Skills externas útiles ya disponibles: **`/graphify`** (mapa del proyecto),
+**`/theme-engine`** (motor de temas), familia **`gsd-*`** (planificación) y
+**`vercel:*`** (deploy/Next.js).

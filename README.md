@@ -8,7 +8,7 @@
 Un gestor de marcadores moderno, visual y de código abierto — pensado para que nunca vuelvas a perder esa herramienta que descubriste hace tres meses.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-9fef00.svg)](https://opensource.org/licenses/MIT)
-[![Next.js](https://img.shields.io/badge/Next.js-15-black)](https://nextjs.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-16-black)](https://nextjs.org/)
 [![Supabase](https://img.shields.io/badge/Supabase-Postgres-3ecf8e)](https://supabase.com/)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-2ee6d6.svg)](#-cómo-contribuir)
 [![Stars](https://img.shields.io/github/stars/TU_USUARIO/atenea?style=social)](https://github.com/TU_USUARIO/atenea)
@@ -71,7 +71,7 @@ Pega un enlace y ATENEA hace el resto: extrae automáticamente el **título**, u
 
 ATENEA está construida con herramientas modernas, rápidas y de código abierto:
 
-- ⚡ **[Next.js 15](https://nextjs.org/)** — framework de React para una experiencia rápida y fluida.
+- ⚡ **[Next.js 16](https://nextjs.org/)** — framework de React para una experiencia rápida y fluida.
 - 🗄️ **[Supabase](https://supabase.com/)** — base de datos PostgreSQL y autenticación.
 - 🎨 **[Tailwind CSS](https://tailwindcss.com/)** + **[shadcn/ui](https://ui.shadcn.com/)** — interfaz cuidada y accesible.
 - 🔍 **[Microlink](https://microlink.io/)** — extracción automática de metadatos y previews.
