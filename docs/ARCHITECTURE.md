@@ -15,10 +15,18 @@ Route Handlers que llaman a Microlink (Fase 2).
 ```
 Usuario ──▶ Next.js (App Router)
                 │
+                ├─ / ......... landing pública de marketing (GSAP, estática)
+                ├─ /app ...... biblioteca (futura ruta protegida por Auth)
+                │
                 ├─ Server Components ──▶ Supabase (server client) ──▶ Postgres
                 ├─ Client Components ──▶ Supabase (browser client)
                 └─ Route Handlers ─────▶ Microlink (metadatos) + Supabase
 ```
+
+> **Multiusuario (planificado, Fase 6).** Cada usuario tendrá su propia
+> biblioteca: las tablas llevarán `owner_id → auth.users` y se aplicará **RLS**
+> para aislar los datos por cuenta. `/app` quedará tras login (middleware). No
+> se implementa todavía para no bloquear el desarrollo sin Auth.
 
 ---
 
@@ -39,14 +47,17 @@ atenea/
 ├── src/
 │   ├── app/                # rutas (App Router)
 │   │   ├── layout.tsx      # fuentes (Inter + JetBrains Mono) + <html>
-│   │   ├── page.tsx        # home
+│   │   ├── page.tsx        # / → landing pública de marketing (GSAP)
+│   │   ├── app/page.tsx    # /app → biblioteca (futura ruta protegida)
 │   │   ├── globals.css     # tokens del sistema de diseño (@theme)
 │   │   └── api/            # Route Handlers (fetch-meta, etc.)
 │   ├── components/
 │   │   ├── ui/             # primitivas (shadcn/ui) — se añaden bajo demanda
-│   │   └── layout/         # Sidebar, Topbar, …
+│   │   ├── layout/         # Sidebar, Topbar, … (la app)
+│   │   └── landing/        # secciones animadas de la landing (GSAP)
 │   ├── lib/
 │   │   ├── utils.ts        # cn() (clsx + tailwind-merge)
+│   │   ├── gsap.ts         # registro central de GSAP + ScrollTrigger
 │   │   └── supabase/       # clientes de Supabase
 │   │       ├── client.ts   # browser ("use client")
 │   │       └── server.ts   # server (Server Components / actions)

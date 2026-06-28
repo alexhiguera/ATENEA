@@ -10,6 +10,19 @@ Las versiones se alinearán con los hitos del [ROADMAP](./ROADMAP.md).
 
 ## [Sin publicar]
 
+### Landing page de marketing (GSAP) — 2026-06-29
+
+- **Nueva ruta `/`**: landing pública de marketing animada con **GSAP** +
+  ScrollTrigger (hero con revelado carácter a carácter y typing, scroll
+  horizontal pinneado en "cómo funciona", parallax en showcase, contadores,
+  tilt 3D en features, botón magnético y cursor-glow). Toda animación respeta
+  `prefers-reduced-motion` vía `gsap.matchMedia()`.
+- La biblioteca (sidebar + main) se movió a **`/app`** (futura ruta protegida
+  por Auth). Componentes en `src/components/landing/`.
+- Nuevas dependencias: `gsap` y `@gsap/react` (justificadas por petición
+  explícita; GSAP es gratuito y estándar para animación). Registro central de
+  plugins en `src/lib/gsap.ts`.
+
 ### Infraestructura inicial — 2026-06-29
 
 Montaje de los cimientos del proyecto antes de la Fase 0.

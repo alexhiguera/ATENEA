@@ -1,33 +1,40 @@
-import { Sidebar } from "@/components/layout/sidebar";
-import { Topbar } from "@/components/layout/topbar";
+import type { Metadata } from "next";
+import { Comparison } from "@/components/landing/comparison";
+import { CursorGlow } from "@/components/landing/cursor-glow";
+import { Features } from "@/components/landing/features";
+import { FinalCta } from "@/components/landing/final-cta";
+import { LandingFooter } from "@/components/landing/footer";
+import { Hero } from "@/components/landing/hero";
+import { HowItWorks } from "@/components/landing/how-it-works";
+import { LandingNav } from "@/components/landing/nav";
+import { Showcase } from "@/components/landing/showcase";
 
-export default function Home() {
+export const metadata: Metadata = {
+  title: "ATENEA — Tu segunda memoria para internet",
+  description:
+    "Guarda, organiza y encuentra cualquier web en segundos. Pega un enlace y ATENEA extrae título, descripción, icono y preview. Open source y gratis.",
+  openGraph: {
+    title: "ATENEA — Tu segunda memoria para internet",
+    description:
+      "Guarda, organiza y encuentra cualquier web en segundos. Open source y gratis.",
+    type: "website",
+  },
+};
+
+export default function LandingPage() {
   return (
-    <div className="grid min-h-screen grid-cols-1 md:grid-cols-[250px_1fr]">
-      <Sidebar />
-
-      <main className="max-w-[1240px] px-[30px] pb-[60px] pt-[22px]">
-        <Topbar />
-
-        <div className="mb-5 mt-[26px] flex items-end justify-between gap-4 border-b border-line pb-4">
-          <div>
-            <h1 className="font-mono text-[24px] font-bold tracking-[-.01em] text-txt-bright">
-              <span className="text-neon">&gt;</span> todas las webs
-            </h1>
-            <div className="mt-[6px] font-mono text-[12px] text-txt-dim">
-              mostrando <b className="text-neon">0</b> de 0 · sin filtros
-            </div>
-          </div>
-        </div>
-
-        {/* Estado vacío (Fase 0): aún no hay datos conectados. */}
-        <div className="py-[70px] text-center font-mono text-txt-mute">
-          <div className="mb-[6px] text-[14px] text-rose">
-            {"// sin entradas"}
-          </div>
-          Aún no has guardado nada. La función de añadir llega en la Fase 2.
-        </div>
+    <>
+      <CursorGlow />
+      <LandingNav />
+      <main className="relative overflow-x-hidden">
+        <Hero />
+        <Features />
+        <HowItWorks />
+        <Showcase />
+        <Comparison />
+        <FinalCta />
       </main>
-    </div>
+      <LandingFooter />
+    </>
   );
 }
