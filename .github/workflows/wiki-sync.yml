@@ -1,0 +1,70 @@
+name: Wiki Sync
+
+# Replica el contenido de docs/ en la Wiki del repositorio en cada push a main
+# que toque docs/. La Wiki es un repo git aparte (<repo>.wiki.git).
+#
+# REQUISITO: la Wiki debe existir (crea una página "Home" manualmente una vez
+# desde la pestaña Wiki de GitHub) antes de la primera sincronización.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - ".github/workflows/wiki-sync.yml"
+
+# Evita ejecuciones solapadas que provoquen conflictos de push.
+concurrency:
+  group: wiki-sync
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    name: Sincronizar docs/ → Wiki
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Clonar la Wiki
+        run: |
+          git clone "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.wiki.git" wiki
+
+      - name: Copiar docs/ a la Wiki
+        run: |
+          # Limpia páginas previas generadas (conserva el .git de la wiki).
+          find wiki -maxdepth 1 -name '*.md' -delete
+
+          # Copia cada doc. GitHub Wiki usa el nombre de archivo como título.
+          cp docs/*.md wiki/
+
+          # Genera la portada (Home) a partir del README si existe.
+          if [ -f README.md ]; then
+            cp README.md wiki/Home.md
+          fi
+
+          # Barra lateral con enlaces a los documentos.
+          {
+            echo "### 📚 Documentación"
+            echo ""
+            for f in docs/*.md; do
+              name="$(basename "$f" .md)"
+              echo "- [[$name]]"
+            done
+          } > wiki/_Sidebar.md
+
+      - name: Commit y push
+        run: |
+          cd wiki
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Sin cambios en la Wiki."
+          else
+            git commit -m "docs: sync desde docs/ (${{ github.sha }})"
+            git push
+          fi

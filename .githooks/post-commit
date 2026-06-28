@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# ATENEA — Hook post-commit: mantiene el grafo de Graphify actualizado.
+#
+# Se ejecuta tras cada commit y actualiza de forma incremental (solo los
+# archivos nuevos/modificados) el mapa del proyecto en graphify-out/.
+# Si graphify no está instalado, no hace nada (no rompe el commit).
+#
+# Activación (una vez por clon):
+#   git config core.hooksPath .githooks
+# (lo automatiza `npm run prepare`).
+
+if ! command -v graphify >/dev/null 2>&1; then
+  exit 0
+fi
+
+echo "▸ graphify: actualizando mapa del proyecto (incremental)…"
+# --update: solo re-extrae lo cambiado · --no-viz: evita generar el HTML pesado.
+graphify . --update --no-viz >/dev/null 2>&1 || \
+  echo "  (graphify --update falló; el commit no se ve afectado)"

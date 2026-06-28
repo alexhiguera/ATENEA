@@ -1,0 +1,170 @@
+# 🗺️ Roadmap de ATENEA
+
+Este roadmap está dividido en **fases**, donde cada fase está pensada para completarse en **una sesión de trabajo completa**. Cada fase deja la aplicación en un estado funcional y desplegable.
+
+**Leyenda:** ⬜ Pendiente · 🟦 En progreso · ✅ Completado
+
+---
+
+## 🧱 Fase 0 — Cimientos del proyecto
+
+> **Objetivo:** dejar el proyecto arrancable, con la base de datos conectada y el diseño base aplicado.
+
+- ⬜ Inicializar proyecto Next.js 15 con TypeScript y App Router
+- ⬜ Configurar Tailwind CSS + shadcn/ui
+- ⬜ Aplicar el sistema de diseño (ver `DESIGN_SYSTEM.md`): variables de color, tipografía, tokens
+- ⬜ Crear proyecto en Supabase y conectar variables de entorno
+- ⬜ Definir esquema inicial de base de datos (`bookmarks`, `categories`, `tags`)
+- ⬜ Configurar layout base: sidebar + área principal
+- ⬜ Crear `.env.example`, `.gitignore` y estructura de carpetas
+- ⬜ Primer deploy en Vercel (aunque esté vacío) para validar el pipeline
+
+**Entregable:** app en blanco desplegada, con diseño base y BD conectada.
+
+---
+
+## 🗂️ Fase 1 — Modelo de datos y categorías
+
+> **Objetivo:** poder crear, editar y borrar categorías personalizadas con color.
+
+- ⬜ Tabla `categories` con campos: `id`, `name`, `slug`, `color`, `created_at`
+- ⬜ Políticas RLS (Row Level Security) en Supabase
+- ⬜ CRUD de categorías (crear, listar, editar, eliminar)
+- ⬜ Componente de sidebar con lista de categorías y contador
+- ⬜ Selector de color al crear categoría
+- ⬜ Modal "Nueva categoría"
+- ⬜ Estado activo de categoría seleccionada
+
+**Entregable:** gestión completa de categorías desde la interfaz.
+
+---
+
+## 🔗 Fase 2 — Guardar webs con extracción automática
+
+> **Objetivo:** el corazón de la app — pegar una URL y guardar la web con sus metadatos.
+
+- ⬜ Tabla `bookmarks`: `id`, `url`, `title`, `description`, `favicon_url`, `screenshot_url`, `category_id`, `created_at`
+- ⬜ Endpoint `POST /api/fetch-meta` que llama a Microlink
+- ⬜ Normalización de URLs (quitar tracking params, unificar formato)
+- ⬜ Modal "Añadir web" con campo URL + botón fetch
+- ⬜ Preview en vivo dentro del modal antes de guardar
+- ⬜ Estado de carga (spinner) durante la extracción
+- ⬜ Guardar bookmark en Supabase con categoría asignada
+- ⬜ Manejo de errores (URL inválida, sitio sin metadatos)
+
+**Entregable:** flujo completo de añadir una web funcionando de principio a fin.
+
+---
+
+## 🖼️ Fase 3 — Visualización: tarjetas y lista
+
+> **Objetivo:** mostrar las webs guardadas en las dos vistas.
+
+- ⬜ Componente `BookmarkCard` (vista tarjeta): preview, favicon, título, url, descripción
+- ⬜ Grid responsive de tarjetas
+- ⬜ Vista lista tipo tabla (filas compactas)
+- ⬜ Toggle tarjetas/lista con persistencia de preferencia
+- ⬜ Tag de categoría con color sobre cada tarjeta
+- ⬜ Estados hover y animaciones sutiles
+- ⬜ Acciones por tarjeta: editar, abrir, eliminar
+- ⬜ Estado vacío ("aún no has guardado nada")
+
+**Entregable:** las webs guardadas se ven bien en ambas vistas.
+
+---
+
+## 🔍 Fase 4 — Búsqueda y filtrado
+
+> **Objetivo:** encontrar cualquier web al instante.
+
+- ⬜ Búsqueda en vivo sobre título + url + descripción
+- ⬜ Filtrado por categoría desde sidebar
+- ⬜ Sistema de etiquetas (tabla `tags` + relación con bookmarks)
+- ⬜ Chips de etiquetas clicables para filtrar
+- ⬜ Combinación de filtros (categoría + etiqueta + texto)
+- ⬜ Contador dinámico de resultados
+- ⬜ Ordenación (recientes, alfabético, por categoría)
+- ⬜ Búsqueda full-text con `tsvector` de Postgres
+
+**Entregable:** sistema de búsqueda y filtrado completo.
+
+---
+
+## 📝 Fase 5 — Notas, detalle y edición
+
+> **Objetivo:** enriquecer cada entrada con información personal.
+
+- ⬜ Campo de notas (markdown) por bookmark
+- ⬜ Vista de detalle al hacer clic: screenshot grande + metadatos + notas
+- ⬜ Edición completa de una entrada (título, descripción, categoría, tags, notas)
+- ⬜ Botón "re-fetch" para refrescar metadatos y preview
+- ⬜ Favoritos / marcar como destacado
+- ⬜ Sección de "recientes" y "favoritos"
+
+**Entregable:** cada web tiene su ficha completa y editable.
+
+---
+
+## 🔐 Fase 6 — Autenticación y datos personales
+
+> **Objetivo:** que cada usuario tenga su propia biblioteca privada.
+
+- ⬜ Configurar Supabase Auth (email + OAuth con Google/GitHub)
+- ⬜ Pantallas de login y registro
+- ⬜ Asociar bookmarks y categorías al usuario
+- ⬜ Actualizar políticas RLS para aislar datos por usuario
+- ⬜ Perfil de usuario básico
+- ⬜ Middleware de protección de rutas
+
+**Entregable:** app multiusuario con datos privados por cuenta.
+
+---
+
+## ⚡ Fase 7 — Calidad de vida y robustez
+
+> **Objetivo:** las funcionalidades que separan un proyecto de juguete de uno serio.
+
+- ⬜ Detección de duplicados al añadir (índice único en URL normalizada)
+- ⬜ Importar marcadores del navegador (archivo HTML estándar)
+- ⬜ Exportar biblioteca a JSON
+- ⬜ Comprobación de enlaces rotos (cron + badge LIVE/DOWN)
+- ⬜ Atajos de teclado (`Cmd+K` buscar, `N` nueva entrada)
+- ⬜ Caché de screenshots en Supabase Storage
+
+**Entregable:** app robusta y cómoda para uso diario real.
+
+---
+
+## 🚀 Fase 8 — Crecimiento y comunidad
+
+> **Objetivo:** preparar el proyecto para atraer usuarios y estrellas.
+
+- ⬜ Landing page pública con capturas y demo
+- ⬜ Colecciones/listas transversales (una web en varias listas)
+- ⬜ Extensión de navegador "Guardar en ATENEA"
+- ⬜ PWA instalable
+- ⬜ Modo claro/oscuro
+- ⬜ Internacionalización (español/inglés)
+- ⬜ Documentación para contribuir (`CONTRIBUTING.md`)
+- ⬜ Plantillas de issues y PRs
+
+**Entregable:** proyecto listo para crecer en GitHub y recibir contribuciones.
+
+---
+
+## 💡 Ideas para el futuro (sin fase asignada)
+
+- 🤖 Sugerencia automática de categoría/etiquetas con IA al guardar
+- 🔗 Detección de webs relacionadas
+- 📊 Estadísticas de uso (webs más visitadas, categorías más llenas)
+- 👥 Colecciones compartidas / colaborativas
+- 📱 App móvil nativa
+- 🔖 Sincronización con marcadores del navegador en tiempo real
+
+---
+
+<div align="center">
+
+¿Tienes una idea para el roadmap? [Abre un issue](https://github.com/TU_USUARIO/atenea/issues) 💬
+
+</div>
