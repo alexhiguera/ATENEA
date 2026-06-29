@@ -10,6 +10,33 @@ Las versiones se alinearán con los hitos del [ROADMAP](./ROADMAP.md).
 
 ## [Sin publicar]
 
+### Fase 3 — Visualización: tarjetas y lista — 2026-06-29
+
+Las webs guardadas ya se ven en la biblioteca, en dos vistas.
+
+- **Capa de datos**: `listBookmarks(categoryId?)` (`src/lib/bookmarks/queries.ts`)
+  lee los bookmarks más recientes con su categoría resuelta vía join
+  (`category:categories(...)`). Acción `deleteBookmark` añadida a `actions.ts`.
+- **`BookmarkCard`** (vista tarjeta): preview (screenshot real con _fallback_ a
+  degradado), favicon (imagen real o **inicial** sobre el color de la categoría),
+  título, host, descripción (3 líneas), tag de categoría con color, badge de
+  estado y pie con tiempo relativo. Hover con elevación y glow neón.
+- **`BookmarkRow`** (vista lista): filas compactas tipo tabla
+  (nombre · url · descripción · categoría · estado), colapsables en móvil, con
+  barra de acento neón al pasar el ratón.
+- **`BookmarkLibrary`**: orquestador cliente con **toggle tarjetas/lista
+  persistido en `localStorage`** (`atenea:view`), cabecera con contador dinámico
+  y estado vacío contextual (sin entradas vs. categoría vacía). El borrado usa
+  `useTransition` + confirmación.
+- **Acciones por entrada** (`BookmarkActions`, compartido): **abrir** (pestaña
+  nueva) y **eliminar**. Aparecen al hover/focus.
+- **Helpers puros** en `format.ts` (`relativeTime` en español, `faviconInitial`),
+  testeados.
+- **Decisiones de alcance** (límites de fase del ROADMAP): los **tags** en las
+  tarjetas y el **selector de orden** se posponen a la **Fase 4**; la **edición
+  completa** por tarjeta es de la **Fase 5** (aquí solo abrir/eliminar).
+- Tests: +12 (formato + componente `BookmarkCard`). Total 47.
+
 ### Fase 2 — Guardar webs con extracción automática — 2026-06-29
 
 Núcleo de la app: pegar una URL y guardarla con sus metadatos.

@@ -60,14 +60,14 @@ Este roadmap está dividido en **fases**, donde cada fase está pensada para com
 
 > **Objetivo:** mostrar las webs guardadas en las dos vistas.
 
-- ⬜ Componente `BookmarkCard` (vista tarjeta): preview, favicon, título, url, descripción
-- ⬜ Grid responsive de tarjetas
-- ⬜ Vista lista tipo tabla (filas compactas)
-- ⬜ Toggle tarjetas/lista con persistencia de preferencia
-- ⬜ Tag de categoría con color sobre cada tarjeta
-- ⬜ Estados hover y animaciones sutiles
-- ⬜ Acciones por tarjeta: editar, abrir, eliminar
-- ⬜ Estado vacío ("aún no has guardado nada")
+- ✅ Componente `BookmarkCard` (vista tarjeta): preview, favicon, título, url, descripción
+- ✅ Grid responsive de tarjetas
+- ✅ Vista lista tipo tabla (filas compactas)
+- ✅ Toggle tarjetas/lista con persistencia de preferencia (`localStorage`)
+- ✅ Tag de categoría con color sobre cada tarjeta
+- ✅ Estados hover y animaciones sutiles
+- ✅ Acciones por tarjeta: **abrir** y **eliminar** _(la edición completa es entregable de la Fase 5)_
+- ✅ Estado vacío ("aún no has guardado nada")
 
 **Entregable:** las webs guardadas se ven bien en ambas vistas.
 

@@ -55,3 +55,13 @@ export async function createBookmark(
   revalidatePath("/app");
   return { ok: true };
 }
+
+/** Elimina un bookmark por id. */
+export async function deleteBookmark(id: string): Promise<ActionResult> {
+  const supabase = await createClient();
+  const { error } = await supabase.from("bookmarks").delete().eq("id", id);
+  if (error) return { ok: false, error: error.message };
+
+  revalidatePath("/app");
+  return { ok: true };
+}

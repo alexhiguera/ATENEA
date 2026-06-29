@@ -1,0 +1,58 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import type { BookmarkWithCategory } from "@/lib/bookmarks/queries";
+import { BookmarkCard } from "./bookmark-card";
+
+const bookmark: BookmarkWithCategory = {
+  id: "b1",
+  url: "https://www.hackthebox.com/",
+  title: "Hack The Box",
+  description: "Plataforma de ciberseguridad gamificada.",
+  favicon_url: null,
+  screenshot_url: null,
+  notes: null,
+  is_favorite: false,
+  status: "live",
+  category_id: "c1",
+  created_at: new Date().toISOString(),
+  updated_at: new Date().toISOString(),
+  category: {
+    id: "c1",
+    name: "Seguridad",
+    slug: "seguridad",
+    color: "#ff5d6c",
+  },
+};
+
+describe("BookmarkCard", () => {
+  it("muestra título, host, categoría y enlace de apertura", () => {
+    render(
+      <BookmarkCard bookmark={bookmark} pending={false} onDelete={vi.fn()} />,
+    );
+
+    expect(screen.getByText("Hack The Box")).toBeInTheDocument();
+    expect(screen.getByText("hackthebox.com")).toBeInTheDocument();
+    expect(screen.getByText("Seguridad")).toBeInTheDocument();
+
+    const open = screen.getByRole("link", { name: /abrir/i });
+    expect(open).toHaveAttribute("href", "https://www.hackthebox.com/");
+    expect(open).toHaveAttribute("target", "_blank");
+  });
+
+  it("usa la inicial como favicon de respaldo cuando no hay imagen", () => {
+    render(
+      <BookmarkCard bookmark={bookmark} pending={false} onDelete={vi.fn()} />,
+    );
+    expect(screen.getByText("H")).toBeInTheDocument();
+  });
+
+  it("invoca onDelete al pulsar eliminar", async () => {
+    const onDelete = vi.fn();
+    render(
+      <BookmarkCard bookmark={bookmark} pending={false} onDelete={onDelete} />,
+    );
+    await userEvent.click(screen.getByRole("button", { name: /eliminar/i }));
+    expect(onDelete).toHaveBeenCalledWith("b1");
+  });
+});
