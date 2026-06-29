@@ -10,6 +10,33 @@ Las versiones se alinearán con los hitos del [ROADMAP](./ROADMAP.md).
 
 ## [Sin publicar]
 
+### Fase 0 y Fase 1 — 2026-06-29
+
+**Fase 0 (cimientos) — cerrada** (salvo el primer deploy en Vercel, pendiente de
+la cuenta del usuario):
+
+- Supabase local operativo vía CLI. Puertos remapeados al rango **544xx** en
+  `supabase/config.toml` para no colisionar con otros proyectos Supabase de la
+  máquina. Studio desactivado en local por un problema de permisos de montaje de
+  Docker Desktop (la app solo necesita DB + API + Auth).
+- Migraciones aplicadas: esquema inicial + RLS. `seed.sql` con categorías por
+  defecto.
+
+**Fase 1 (modelo de datos y categorías) — completada:**
+
+- **RLS** habilitado en todas las tablas con políticas permisivas temporales
+  (anon/authenticated); se endurecerán a `owner_id = auth.uid()` en la Fase 6.
+- **CRUD de categorías** con **Server Actions** (`src/lib/categories/actions.ts`)
+  y capa de lectura (`queries.ts`) con contadores por categoría. Helpers puros
+  (`slugify`, validación de color) en `helpers.ts`, testeados.
+- **Sidebar** convertido en Server Component que lee categorías reales;
+  interactividad en `CategoryNav` (crear/editar/eliminar, estado activo por
+  `?cat=`).
+- **Modal** de categoría con `<dialog>` nativo accesible + **selector de color**
+  (swatches del sistema de diseño + color personalizado), sin dependencias extra.
+- Tipos de BD en `src/lib/supabase/types.ts`, conectados a ambos clientes.
+- Tests: 17 en total (helpers de categorías, ColorPicker, Topbar, Footer, cn).
+
 ### Landing page de marketing (GSAP) — 2026-06-29
 
 - **Nueva ruta `/`**: landing pública de marketing animada con **GSAP** +

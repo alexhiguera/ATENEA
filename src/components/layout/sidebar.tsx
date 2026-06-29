@@ -1,19 +1,21 @@
-// Sidebar del layout base (Fase 0).
-// Las categorías y tags son PLACEHOLDERS estáticos que materializan el diseño;
-// el CRUD real llega en la Fase 1 (categorías) y Fase 4 (tags).
+// Sidebar (Server Component): lee las categorías reales desde Supabase.
+// La interactividad (crear/editar/eliminar, estado activo) vive en CategoryNav.
+// Los "tags rápidos" siguen siendo placeholder hasta la Fase 4.
 
-const CATEGORIES = [
-  { label: "Todas", color: "#9fef00", count: 0, active: true },
-  { label: "Herramientas IA", color: "#a78bfa", count: 0 },
-  { label: "Diseño & UI", color: "#2ee6d6", count: 0 },
-  { label: "Desarrollo", color: "#3b82f6", count: 0 },
-  { label: "Seguridad", color: "#ff5d6c", count: 0 },
-  { label: "Recursos", color: "#ffb13b", count: 0 },
-];
+import {
+  countAllBookmarks,
+  listCategoriesWithCounts,
+} from "@/lib/categories/queries";
+import { CategoryNav } from "./category-nav";
 
 const TAGS = ["free", "api", "opensource", "nextjs", "selfhosted", "reference"];
 
-export function Sidebar() {
+export async function Sidebar({ activeCat = "all" }: { activeCat?: string }) {
+  const [categories, totalCount] = await Promise.all([
+    listCategoriesWithCounts(),
+    countAllBookmarks(),
+  ]);
+
   return (
     <aside className="sticky top-0 flex h-screen flex-col overflow-y-auto border-r border-line bg-gradient-to-b from-bg-2 to-bg px-4 py-[22px]">
       {/* Marca */}
@@ -50,59 +52,21 @@ export function Sidebar() {
       {/* Categorías */}
       <div className="mt-[6px]">
         <SideHead>Categorías</SideHead>
-        <ul className="flex flex-col gap-px">
-          {CATEGORIES.map((c) => (
-            <li
-              key={c.label}
-              className={
-                c.active
-                  ? "flex cursor-pointer items-center gap-[10px] rounded-lg border border-line bg-gradient-to-r from-[rgba(159,239,0,.10)] to-transparent px-[10px] py-[9px] text-[13.5px] text-txt-bright shadow-[inset_2px_0_0_var(--neon)]"
-                  : "flex cursor-pointer items-center gap-[10px] rounded-lg border border-transparent px-[10px] py-[9px] text-[13.5px] text-txt-dim transition-colors hover:bg-panel hover:text-txt"
-              }
-            >
-              <span
-                className="h-2 w-2 shrink-0 rounded-[2px]"
-                style={{ background: c.color }}
-              />
-              {c.label}
-              <span
-                className={`ml-auto font-mono text-[11px] ${
-                  c.active ? "text-neon" : "text-txt-mute"
-                }`}
-              >
-                {c.count}
-              </span>
-            </li>
-          ))}
-        </ul>
-        <button
-          type="button"
-          className="mt-2 flex w-full cursor-pointer items-center gap-2 rounded-lg border border-dashed border-line px-[10px] py-[9px] text-[12.5px] text-txt-mute transition-colors hover:border-neon-dim hover:text-neon"
-        >
-          <svg
-            width="13"
-            height="13"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-          Nueva categoría
-        </button>
+        <CategoryNav
+          categories={categories}
+          totalCount={totalCount}
+          activeCat={activeCat}
+        />
       </div>
 
-      {/* Tags rápidos */}
+      {/* Tags rápidos (placeholder — Fase 4) */}
       <div className="mt-[6px]">
         <SideHead>Tags rápidos</SideHead>
         <div className="flex flex-wrap gap-[6px] px-[6px] py-[2px]">
           {TAGS.map((t) => (
             <span
               key={t}
-              className="cursor-pointer rounded-full border border-line bg-panel px-2 py-[3px] font-mono text-[11px] text-txt-dim transition-colors before:text-txt-mute before:content-['#'] hover:border-cyan/40 hover:text-cyan"
+              className="cursor-default rounded-full border border-line bg-panel px-2 py-[3px] font-mono text-[11px] text-txt-dim before:text-txt-mute before:content-['#']"
             >
               {t}
             </span>
@@ -112,7 +76,7 @@ export function Sidebar() {
 
       {/* Pie */}
       <div className="mt-auto border-t border-line px-2 pb-1 pt-4 font-mono text-[11px] leading-[1.7] text-txt-mute">
-        <span className="text-neon">●</span> 0 entradas
+        <span className="text-neon">●</span> {totalCount} entradas
         <br />
         sync: <b className="text-neon">ok</b>
       </div>

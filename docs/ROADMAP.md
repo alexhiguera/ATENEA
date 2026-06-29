@@ -10,16 +10,16 @@ Este roadmap está dividido en **fases**, donde cada fase está pensada para com
 
 > **Objetivo:** dejar el proyecto arrancable, con la base de datos conectada y el diseño base aplicado.
 
-- ⬜ Inicializar proyecto Next.js 15 con TypeScript y App Router
-- ⬜ Configurar Tailwind CSS + shadcn/ui
-- ⬜ Aplicar el sistema de diseño (ver `DESIGN_SYSTEM.md`): variables de color, tipografía, tokens
-- ⬜ Crear proyecto en Supabase y conectar variables de entorno
-- ⬜ Definir esquema inicial de base de datos (`bookmarks`, `categories`, `tags`)
-- ⬜ Configurar layout base: sidebar + área principal
-- ⬜ Crear `.env.example`, `.gitignore` y estructura de carpetas
-- ⬜ Primer deploy en Vercel (aunque esté vacío) para validar el pipeline
+- ✅ Inicializar proyecto Next.js 16 con TypeScript y App Router
+- ✅ Configurar Tailwind CSS (v4) + shadcn/ui (helper `cn`, primitivas bajo demanda)
+- ✅ Aplicar el sistema de diseño (ver `DESIGN_SYSTEM.md`): variables de color, tipografía, tokens
+- ✅ Crear proyecto en Supabase y conectar variables de entorno (local vía Supabase CLI)
+- ✅ Definir esquema inicial de base de datos (`bookmarks`, `categories`, `tags`, `bookmark_tags`)
+- ✅ Configurar layout base: sidebar + área principal (ruta `/app`)
+- ✅ Crear `.env.example`, `.gitignore` y estructura de carpetas
+- ⬜ Primer deploy en Vercel (pendiente: requiere cuenta del usuario; ver `docs/DEPLOYMENT.md`)
 
-**Entregable:** app en blanco desplegada, con diseño base y BD conectada.
+**Entregable:** app desplegable, con diseño base y BD conectada. _(Deploy en Vercel pendiente de la cuenta del usuario.)_
 
 ---
 
@@ -27,13 +27,13 @@ Este roadmap está dividido en **fases**, donde cada fase está pensada para com
 
 > **Objetivo:** poder crear, editar y borrar categorías personalizadas con color.
 
-- ⬜ Tabla `categories` con campos: `id`, `name`, `slug`, `color`, `created_at`
-- ⬜ Políticas RLS (Row Level Security) en Supabase
-- ⬜ CRUD de categorías (crear, listar, editar, eliminar)
-- ⬜ Componente de sidebar con lista de categorías y contador
-- ⬜ Selector de color al crear categoría
-- ⬜ Modal "Nueva categoría"
-- ⬜ Estado activo de categoría seleccionada
+- ✅ Tabla `categories` con campos: `id`, `name`, `slug`, `color`, `created_at`
+- ✅ Políticas RLS (Row Level Security) en Supabase _(permisivas temporales; se endurecen a por-usuario en Fase 6)_
+- ✅ CRUD de categorías (crear, listar, editar, eliminar) vía Server Actions
+- ✅ Componente de sidebar con lista de categorías y contador
+- ✅ Selector de color al crear categoría (swatches + color personalizado)
+- ✅ Modal "Nueva categoría" (`<dialog>` nativo accesible)
+- ✅ Estado activo de categoría seleccionada (vía `?cat=` en la URL)
 
 **Entregable:** gestión completa de categorías desde la interfaz.
 
