@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { parseTags } from "@/lib/tags/helpers";
+import { setBookmarkTags } from "@/lib/tags/link";
 import { hasErrors, validateBookmarkInput } from "./helpers";
 import { normalizeUrl } from "./url";
 
@@ -39,17 +41,26 @@ export async function createBookmark(
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.from("bookmarks").insert({
-    url: normalized,
-    title: title.trim() || null,
-    description: description.trim() || null,
-    favicon_url: faviconUrl.trim() || null,
-    screenshot_url: screenshotUrl.trim() || null,
-    category_id: categoryId || null,
-  });
+  const { data, error } = await supabase
+    .from("bookmarks")
+    .insert({
+      url: normalized,
+      title: title.trim() || null,
+      description: description.trim() || null,
+      favicon_url: faviconUrl.trim() || null,
+      screenshot_url: screenshotUrl.trim() || null,
+      category_id: categoryId || null,
+    })
+    .select("id")
+    .single();
 
-  if (error) {
-    return { ok: false, error: error.message };
+  if (error || !data) {
+    return { ok: false, error: error?.message ?? "No se pudo guardar." };
+  }
+
+  const tags = parseTags(String(formData.get("tags") ?? ""));
+  if (tags.length > 0) {
+    await setBookmarkTags(supabase, data.id, tags);
   }
 
   revalidatePath("/app");

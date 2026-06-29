@@ -4,17 +4,21 @@ import { BookmarkLibrary } from "@/components/library/bookmark-library";
 import { listBookmarks } from "@/lib/bookmarks/queries";
 import { listCategoriesWithCounts } from "@/lib/categories/queries";
 
-type SearchParams = Promise<{ cat?: string }>;
+type SearchParams = Promise<{ cat?: string; tag?: string; q?: string }>;
 
 export default async function LibraryPage({
   searchParams,
 }: {
   searchParams: SearchParams;
 }) {
-  const { cat = "all" } = await searchParams;
+  const { cat = "all", tag, q } = await searchParams;
   const categories = await listCategoriesWithCounts();
   const active = categories.find((c) => c.slug === cat);
-  const bookmarks = await listBookmarks(active?.id);
+  const bookmarks = await listBookmarks({
+    categoryId: active?.id,
+    tagName: tag,
+    q,
+  });
   const title = active ? active.name.toLowerCase() : "todas las webs";
 
   return (
@@ -28,6 +32,8 @@ export default async function LibraryPage({
           bookmarks={bookmarks}
           title={title}
           activeName={active ? active.name : null}
+          activeTag={tag ?? null}
+          query={q ?? null}
         />
       </main>
     </div>

@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
 import { deleteCategory } from "@/lib/categories/actions";
 import type { CategoryWithCount } from "@/lib/categories/queries";
+import { buildAppQuery } from "@/lib/filters";
 import { cn } from "@/lib/utils";
 import { CategoryDialog, type DialogState } from "./category-dialog";
 
@@ -17,6 +19,14 @@ export function CategoryNav({ categories, totalCount, activeCat }: Props) {
   const [dialog, setDialog] = useState<DialogState | null>(null);
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [, startTransition] = useTransition();
+
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  // Construye el href de una categoría preservando los demás filtros (tag, q).
+  const catHref = (slug: string) => {
+    const query = buildAppQuery(searchParams.entries(), { cat: slug });
+    return query ? `${pathname}?${query}` : pathname;
+  };
 
   const onDelete = (cat: CategoryWithCount) => {
     if (
@@ -38,7 +48,8 @@ export function CategoryNav({ categories, totalCount, activeCat }: Props) {
         {/* Todas */}
         <li>
           <Link
-            href="/app"
+            href={catHref("all")}
+            scroll={false}
             className={cn(
               "flex items-center gap-[10px] rounded-lg border px-[10px] py-[9px] text-[13.5px] transition-colors",
               activeCat === "all"
@@ -67,7 +78,8 @@ export function CategoryNav({ categories, totalCount, activeCat }: Props) {
           return (
             <li key={c.id} className="group/cat relative">
               <Link
-                href={`/app?cat=${c.slug}`}
+                href={catHref(c.slug)}
+                scroll={false}
                 className={cn(
                   "flex items-center gap-[10px] rounded-lg border px-[10px] py-[9px] text-[13.5px] transition-colors",
                   isActive

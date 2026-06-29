@@ -1,19 +1,20 @@
-// Sidebar (Server Component): lee las categorías reales desde Supabase.
-// La interactividad (crear/editar/eliminar, estado activo) vive en CategoryNav.
-// Los "tags rápidos" siguen siendo placeholder hasta la Fase 4.
+// Sidebar (Server Component): lee categorías y etiquetas reales desde Supabase.
+// La interactividad (crear/editar/eliminar, filtros) vive en componentes cliente
+// (CategoryNav, TagChip).
 
+import { TagChip } from "@/components/library/tag-chip";
 import {
   countAllBookmarks,
   listCategoriesWithCounts,
 } from "@/lib/categories/queries";
+import { listTagsWithCounts } from "@/lib/tags/queries";
 import { CategoryNav } from "./category-nav";
 
-const TAGS = ["free", "api", "opensource", "nextjs", "selfhosted", "reference"];
-
 export async function Sidebar({ activeCat = "all" }: { activeCat?: string }) {
-  const [categories, totalCount] = await Promise.all([
+  const [categories, totalCount, tags] = await Promise.all([
     listCategoriesWithCounts(),
     countAllBookmarks(),
+    listTagsWithCounts(),
   ]);
 
   return (
@@ -59,18 +60,19 @@ export async function Sidebar({ activeCat = "all" }: { activeCat?: string }) {
         />
       </div>
 
-      {/* Tags rápidos (placeholder — Fase 4) */}
+      {/* Tags rápidos (reales — Fase 4) */}
       <div className="mt-[6px]">
         <SideHead>Tags rápidos</SideHead>
         <div className="flex flex-wrap gap-[6px] px-[6px] py-[2px]">
-          {TAGS.map((t) => (
-            <span
-              key={t}
-              className="cursor-default rounded-full border border-line bg-panel px-2 py-[3px] font-mono text-[11px] text-txt-dim before:text-txt-mute before:content-['#']"
-            >
-              {t}
+          {tags.length === 0 ? (
+            <span className="px-1 font-mono text-[11px] text-txt-mute">
+              {"// sin etiquetas aún"}
             </span>
-          ))}
+          ) : (
+            tags.map((t) => (
+              <TagChip key={t.id} name={t.name} count={t.count} />
+            ))
+          )}
         </div>
       </div>
 

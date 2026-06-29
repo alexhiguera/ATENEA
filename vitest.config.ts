@@ -14,6 +14,8 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": resolve(__dirname, "./src"),
+      // `server-only` no tiene equivalente en el entorno de test; lo neutralizamos.
+      "server-only": resolve(__dirname, "./vitest.server-only-stub.ts"),
     },
   },
 });

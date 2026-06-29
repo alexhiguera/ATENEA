@@ -4,6 +4,11 @@ import { describe, expect, it, vi } from "vitest";
 import type { BookmarkWithCategory } from "@/lib/bookmarks/queries";
 import { BookmarkCard } from "./bookmark-card";
 
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/app",
+  useSearchParams: () => new URLSearchParams(),
+}));
+
 const bookmark: BookmarkWithCategory = {
   id: "b1",
   url: "https://www.hackthebox.com/",
@@ -23,6 +28,7 @@ const bookmark: BookmarkWithCategory = {
     slug: "seguridad",
     color: "#ff5d6c",
   },
+  tags: [{ id: "t1", name: "ctf" }],
 };
 
 describe("BookmarkCard", () => {

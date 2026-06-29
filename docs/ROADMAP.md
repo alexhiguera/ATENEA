@@ -77,14 +77,14 @@ Este roadmap está dividido en **fases**, donde cada fase está pensada para com
 
 > **Objetivo:** encontrar cualquier web al instante.
 
-- ⬜ Búsqueda en vivo sobre título + url + descripción
-- ⬜ Filtrado por categoría desde sidebar
-- ⬜ Sistema de etiquetas (tabla `tags` + relación con bookmarks)
-- ⬜ Chips de etiquetas clicables para filtrar
-- ⬜ Combinación de filtros (categoría + etiqueta + texto)
-- ⬜ Contador dinámico de resultados
-- ⬜ Ordenación (recientes, alfabético, por categoría)
-- ⬜ Búsqueda full-text con `tsvector` de Postgres
+- ✅ Búsqueda en vivo sobre título + url + descripción
+- ✅ Filtrado por categoría desde sidebar _(ahora preserva los demás filtros)_
+- ✅ Sistema de etiquetas (tabla `tags` + relación con bookmarks)
+- ✅ Chips de etiquetas clicables para filtrar (sidebar y tarjetas)
+- ✅ Combinación de filtros (categoría + etiqueta + texto) vía URL
+- ✅ Contador dinámico de resultados
+- ✅ Ordenación (recientes, alfabético, por categoría) — persistida en cliente
+- ✅ Búsqueda full-text con `tsvector` de Postgres (prefijo `término:*`)
 
 **Entregable:** sistema de búsqueda y filtrado completo.
 

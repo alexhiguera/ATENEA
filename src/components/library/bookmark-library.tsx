@@ -1,36 +1,60 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import Link from "next/link";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { deleteBookmark } from "@/lib/bookmarks/actions";
 import type { BookmarkWithCategory } from "@/lib/bookmarks/queries";
+import {
+  DEFAULT_SORT,
+  isSortKey,
+  type SortKey,
+  sortBookmarks,
+} from "@/lib/bookmarks/search";
 import { cn } from "@/lib/utils";
 import { BookmarkCard } from "./bookmark-card";
 import { BookmarkRow } from "./bookmark-row";
 
 type View = "cards" | "list";
 const VIEW_KEY = "atenea:view";
+const SORT_KEY = "atenea:sort";
 
 type Props = {
   bookmarks: BookmarkWithCategory[];
   title: string;
   /** Nombre de la categoría activa, o null si no hay filtro. */
   activeName: string | null;
+  activeTag: string | null;
+  query: string | null;
 };
 
-export function BookmarkLibrary({ bookmarks, title, activeName }: Props) {
+export function BookmarkLibrary({
+  bookmarks,
+  title,
+  activeName,
+  activeTag,
+  query,
+}: Props) {
   const [view, setView] = useState<View>("cards");
+  const [sort, setSort] = useState<SortKey>(DEFAULT_SORT);
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [, startTransition] = useTransition();
 
-  // Recupera la preferencia de vista (no en SSR para evitar mismatch).
+  // Recupera las preferencias (no en SSR para evitar mismatch de hidratación).
   useEffect(() => {
-    const stored = localStorage.getItem(VIEW_KEY);
-    if (stored === "cards" || stored === "list") setView(stored);
+    const storedView = localStorage.getItem(VIEW_KEY);
+    if (storedView === "cards" || storedView === "list") setView(storedView);
+    const storedSort = localStorage.getItem(SORT_KEY);
+    if (storedSort && isSortKey(storedSort)) setSort(storedSort);
   }, []);
 
   const changeView = (next: View) => {
     setView(next);
     localStorage.setItem(VIEW_KEY, next);
+  };
+
+  const changeSort = (next: SortKey) => {
+    setSort(next);
+    localStorage.setItem(SORT_KEY, next);
   };
 
   const onDelete = (id: string) => {
@@ -42,7 +66,13 @@ export function BookmarkLibrary({ bookmarks, title, activeName }: Props) {
     });
   };
 
-  const count = bookmarks.length;
+  const sorted = useMemo(
+    () => sortBookmarks(bookmarks, sort),
+    [bookmarks, sort],
+  );
+
+  const count = sorted.length;
+  const isFiltered = Boolean(activeName || activeTag || query);
 
   return (
     <>
@@ -54,9 +84,20 @@ export function BookmarkLibrary({ bookmarks, title, activeName }: Props) {
           <div className="mt-[6px] font-mono text-[12px] text-txt-dim">
             mostrando <b className="text-neon">{count}</b>{" "}
             {count === 1 ? "entrada" : "entradas"} ·{" "}
-            {activeName ? (
+            {isFiltered ? (
               <>
-                filtrando por <b className="text-neon">{activeName}</b>
+                {"filtros: "}
+                {activeName && <b className="text-neon">{activeName}</b>}
+                {activeTag && <b className="text-cyan"> #{activeTag}</b>}
+                {query && <b className="text-txt-bright"> “{query}”</b>}
+                {" · "}
+                <Link
+                  href="/app"
+                  scroll={false}
+                  className="text-rose hover:underline"
+                >
+                  limpiar
+                </Link>
               </>
             ) : (
               "sin filtros"
@@ -65,6 +106,17 @@ export function BookmarkLibrary({ bookmarks, title, activeName }: Props) {
         </div>
 
         <div className="flex items-center gap-[10px]">
+          <select
+            value={sort}
+            onChange={(e) => changeSort(e.target.value as SortKey)}
+            aria-label="Ordenar"
+            className="cursor-pointer rounded-lg border border-line bg-panel px-[11px] py-[9px] font-mono text-[12px] text-txt-dim focus:border-neon-dim focus:outline-none"
+          >
+            <option value="recent">recientes ↓</option>
+            <option value="alpha">alfabético A–Z</option>
+            <option value="category">por categoría</option>
+          </select>
+
           <div className="inline-flex rounded-lg border border-line bg-panel p-[3px]">
             <ViewButton
               active={view === "cards"}
@@ -91,15 +143,15 @@ export function BookmarkLibrary({ bookmarks, title, activeName }: Props) {
       {count === 0 ? (
         <div className="py-[70px] text-center font-mono text-txt-mute">
           <div className="mb-[6px] text-[14px] text-rose">
-            {activeName ? "// sin resultados" : "// sin entradas"}
+            {isFiltered ? "// sin resultados" : "// sin entradas"}
           </div>
-          {activeName
-            ? "No hay webs en esta categoría todavía."
+          {isFiltered
+            ? "Prueba con otro término o quita los filtros activos."
             : "Aún no has guardado nada. Pulsa «Añadir web» para empezar."}
         </div>
       ) : view === "cards" ? (
         <div className="grid gap-[18px] [grid-template-columns:repeat(auto-fill,minmax(320px,1fr))]">
-          {bookmarks.map((b) => (
+          {sorted.map((b) => (
             <BookmarkCard
               key={b.id}
               bookmark={b}
@@ -110,7 +162,7 @@ export function BookmarkLibrary({ bookmarks, title, activeName }: Props) {
         </div>
       ) : (
         <div className="overflow-hidden rounded-[10px] border border-line bg-bg-2">
-          {bookmarks.map((b) => (
+          {sorted.map((b) => (
             <BookmarkRow
               key={b.id}
               bookmark={b}

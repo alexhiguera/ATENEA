@@ -5,6 +5,7 @@ import { faviconInitial, relativeTime } from "@/lib/bookmarks/format";
 import type { BookmarkWithCategory } from "@/lib/bookmarks/queries";
 import { displayHost } from "@/lib/bookmarks/url";
 import { BookmarkActions } from "./bookmark-actions";
+import { TagChip } from "./tag-chip";
 
 type Props = {
   bookmark: BookmarkWithCategory;
@@ -102,6 +103,14 @@ export function BookmarkCard({ bookmark, pending, onDelete }: Props) {
           <p className="line-clamp-3 text-[13px] leading-[1.55] text-txt-dim">
             {bookmark.description}
           </p>
+        )}
+
+        {bookmark.tags.length > 0 && (
+          <div className="mt-[9px] flex flex-wrap gap-[5px]">
+            {bookmark.tags.map((t) => (
+              <TagChip key={t.id} name={t.name} variant="inline" />
+            ))}
+          </div>
         )}
 
         <div className="mt-3 flex items-center justify-between border-t border-line pt-[11px] font-mono text-[10.5px] text-txt-mute">

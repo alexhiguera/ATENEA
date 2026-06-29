@@ -10,6 +10,37 @@ Las versiones se alinearán con los hitos del [ROADMAP](./ROADMAP.md).
 
 ## [Sin publicar]
 
+### Fase 4 — Búsqueda y filtrado — 2026-06-29
+
+Encontrar cualquier web al instante: búsqueda, etiquetas, filtros y orden.
+
+- **Búsqueda full-text** con una **columna `tsvector` generada** (título +
+  descripción + url) e **índice GIN** (migración `20260629020000`). Config
+  `'simple'` + búsqueda por **prefijo** (`término:*`) para una biblioteca
+  bilingüe y un comportamiento "en vivo" predecible.
+- **Arquitectura de filtros**: estado en la **URL** (`?cat=`, `?tag=`, `?q=`),
+  filtrado **server-side** en Postgres, **combinable** y compartible. La
+  **ordenación** (recientes/alfabético/categoría) es **client-side** y se
+  **persiste en `localStorage`** (como el toggle de vista), por instantaneidad.
+- **Sistema de etiquetas**: las tablas ya existían (Fase 0); ahora hay capa de
+  datos (`listTagsWithCounts`, `setBookmarkTags`), **chips clicables** en sidebar
+  y tarjetas (`TagChip`) e **input de tags en el modal** (lo aplazado en Fase 2).
+  Las etiquetas se crean al vuelo al guardar un bookmark.
+- **`LibrarySearch`**: buscador con **debounce** que actualiza `?q=` sin perder
+  los demás filtros. `CategoryNav` y `TagChip` construyen sus enlaces con
+  `buildAppQuery`, preservando la combinación de filtros.
+- **Cabecera de resultados** con contador dinámico, resumen de filtros activos y
+  acción **"limpiar"**.
+- **Helpers puros y testeados**: `buildTsQuery`/`sortBookmarks` (`search.ts`),
+  `buildAppQuery` (`filters.ts`), `normalizeTagName`/`parseTags` (tags).
+- **Tooling**: alias de `server-only` a un stub vacío en `vitest.config.ts` para
+  poder testear componentes cliente cuya cadena de imports toca código de
+  servidor.
+- Tests: +18 (search, filters, tags). Total 65.
+
+> ⚠️ Aplicar la nueva migración en local: `npx supabase migration up` (o
+> `npm run up`). La búsqueda `?q=` depende de la columna `search_tsv`.
+
 ### Fase 3 — Visualización: tarjetas y lista — 2026-06-29
 
 Las webs guardadas ya se ven en la biblioteca, en dos vistas.

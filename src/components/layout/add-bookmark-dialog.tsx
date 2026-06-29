@@ -5,6 +5,7 @@ import { type ActionResult, createBookmark } from "@/lib/bookmarks/actions";
 import type { BookmarkMeta } from "@/lib/bookmarks/fetch-meta";
 import { displayHost } from "@/lib/bookmarks/url";
 import type { Category } from "@/lib/supabase/types";
+import { MAX_TAGS_PER_BOOKMARK, normalizeTagName } from "@/lib/tags/helpers";
 
 type Props = {
   /** false = cerrado. */
@@ -17,6 +18,8 @@ export function AddBookmarkDialog({ open, categories, onClose }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const [url, setUrl] = useState("");
   const [categoryId, setCategoryId] = useState("");
+  const [tags, setTags] = useState<string[]>([]);
+  const [tagInput, setTagInput] = useState("");
   const [meta, setMeta] = useState<BookmarkMeta | null>(null);
   const [fetching, setFetching] = useState(false);
   const [fetchError, setFetchError] = useState<string | null>(null);
@@ -31,6 +34,8 @@ export function AddBookmarkDialog({ open, categories, onClose }: Props) {
     if (open) {
       setUrl("");
       setCategoryId("");
+      setTags([]);
+      setTagInput("");
       setMeta(null);
       setFetching(false);
       setFetchError(null);
@@ -42,6 +47,17 @@ export function AddBookmarkDialog({ open, categories, onClose }: Props) {
   }, [open]);
 
   if (!open) return null;
+
+  const addTag = () => {
+    const name = normalizeTagName(tagInput);
+    setTagInput("");
+    if (!name || tags.includes(name) || tags.length >= MAX_TAGS_PER_BOOKMARK) {
+      return;
+    }
+    setTags([...tags, name]);
+  };
+
+  const removeTag = (name: string) => setTags(tags.filter((t) => t !== name));
 
   const onFetch = async () => {
     if (url.trim().length === 0) {
@@ -79,6 +95,7 @@ export function AddBookmarkDialog({ open, categories, onClose }: Props) {
     formData.set("favicon_url", meta?.faviconUrl ?? "");
     formData.set("screenshot_url", meta?.screenshotUrl ?? "");
     formData.set("category_id", categoryId);
+    formData.set("tags", tags.join(","));
 
     startTransition(async () => {
       const result = await createBookmark(formData);
@@ -226,6 +243,51 @@ export function AddBookmarkDialog({ open, categories, onClose }: Props) {
                 </option>
               ))}
             </select>
+          </div>
+
+          {/* Tags */}
+          <div>
+            <span className="mb-[7px] block font-mono text-[11px] uppercase tracking-[.08em] text-txt-dim">
+              Tags
+            </span>
+            <div className="flex flex-wrap items-center gap-[6px] rounded-lg border border-line bg-bg-2 p-[9px] focus-within:border-neon-dim">
+              {tags.map((t) => (
+                <span
+                  key={t}
+                  className="flex items-center gap-[6px] rounded-full border border-[rgba(46,230,214,.3)] bg-[rgba(46,230,214,.1)] px-[9px] py-[3px] font-mono text-[11px] text-cyan"
+                >
+                  {t}
+                  <button
+                    type="button"
+                    onClick={() => removeTag(t)}
+                    aria-label={`Quitar ${t}`}
+                    className="opacity-60 hover:opacity-100"
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+              <input
+                value={tagInput}
+                onChange={(e) => setTagInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === ",") {
+                    e.preventDefault();
+                    addTag();
+                  } else if (
+                    e.key === "Backspace" &&
+                    tagInput === "" &&
+                    tags.length > 0
+                  ) {
+                    removeTag(tags[tags.length - 1]);
+                  }
+                }}
+                onBlur={addTag}
+                placeholder="añadir tag + enter"
+                aria-label="Añadir etiqueta"
+                className="min-w-[90px] flex-1 bg-transparent font-mono text-[12px] text-txt placeholder:text-txt-mute focus:outline-none"
+              />
+            </div>
           </div>
 
           {saveError && !saveError.fields && (
