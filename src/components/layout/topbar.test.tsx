@@ -4,7 +4,7 @@ import { Topbar } from "./topbar";
 
 describe("Topbar", () => {
   it("muestra el buscador y el botón de añadir", () => {
-    render(<Topbar />);
+    render(<Topbar categories={[]} />);
     expect(screen.getByLabelText("Buscar")).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: /añadir web/i }),

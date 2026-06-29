@@ -10,6 +10,32 @@ Las versiones se alinearán con los hitos del [ROADMAP](./ROADMAP.md).
 
 ## [Sin publicar]
 
+### Fase 2 — Guardar webs con extracción automática — 2026-06-29
+
+Núcleo de la app: pegar una URL y guardarla con sus metadatos.
+
+- **Endpoint `POST /api/fetch-meta`**: llama a **Microlink** en el servidor (evita
+  CORS y permite usar `MICROLINK_API_KEY` opcional). Mapeo de la respuesta a un
+  tipo propio `BookmarkMeta` aislado como función pura (`mapMicrolinkResponse`),
+  testeable sin red.
+- **Normalización de URLs** (`src/lib/bookmarks/url.ts`): fuerza esquema https,
+  host en minúsculas, elimina parámetros de tracking (`utm_*`, `fbclid`,
+  `gclid`…), quita barra final salvo en la raíz. Base para la detección de
+  duplicados de la Fase 7.
+- **Server Action `createBookmark`** (mismo patrón que categorías) con validación
+  pura en `helpers.ts`. Guarda en Supabase con la categoría asignada.
+- **Modal "Añadir web"** (`<dialog>` nativo accesible): campo URL + botón fetch,
+  **preview en vivo** (screenshot/favicon, título, host, descripción), **spinner**
+  durante la extracción (respeta `prefers-reduced-motion`) y manejo de errores
+  (URL inválida, sitio sin metadatos). El botón del Topbar pasó a un componente
+  cliente (`AddBookmarkButton`) que controla el modal.
+- **Decisión de alcance**: la maqueta incluye un input de **etiquetas** en el
+  modal, pero el sistema de tags pertenece a la **Fase 4**; se pospone para no
+  adelantar tablas/relaciones. El resto del modal respeta el `mockup.html`.
+- **Sin migración nueva**: la tabla `bookmarks` ya se creó en la Fase 0.
+- Tests: +18 (normalización de URLs, mapeo de Microlink, validación de bookmark).
+  Total 35.
+
 ### Fase 0 y Fase 1 — 2026-06-29
 
 **Fase 0 (cimientos) — cerrada** (salvo el primer deploy en Vercel, pendiente de

@@ -19,7 +19,7 @@ export default async function LibraryPage({
       <Sidebar activeCat={cat} />
 
       <main className="max-w-[1240px] px-[30px] pb-[60px] pt-[22px]">
-        <Topbar />
+        <Topbar categories={categories} />
 
         <div className="mb-5 mt-[26px] flex items-end justify-between gap-4 border-b border-line pb-4">
           <div>

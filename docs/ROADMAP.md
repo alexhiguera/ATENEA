@@ -43,16 +43,16 @@ Este roadmap está dividido en **fases**, donde cada fase está pensada para com
 
 > **Objetivo:** el corazón de la app — pegar una URL y guardar la web con sus metadatos.
 
-- ⬜ Tabla `bookmarks`: `id`, `url`, `title`, `description`, `favicon_url`, `screenshot_url`, `category_id`, `created_at`
-- ⬜ Endpoint `POST /api/fetch-meta` que llama a Microlink
-- ⬜ Normalización de URLs (quitar tracking params, unificar formato)
-- ⬜ Modal "Añadir web" con campo URL + botón fetch
-- ⬜ Preview en vivo dentro del modal antes de guardar
-- ⬜ Estado de carga (spinner) durante la extracción
-- ⬜ Guardar bookmark en Supabase con categoría asignada
-- ⬜ Manejo de errores (URL inválida, sitio sin metadatos)
+- ✅ Tabla `bookmarks`: `id`, `url`, `title`, `description`, `favicon_url`, `screenshot_url`, `category_id`, `created_at` _(ya creada en Fase 0; migración `20260629000000_init_schema.sql`)_
+- ✅ Endpoint `POST /api/fetch-meta` que llama a Microlink
+- ✅ Normalización de URLs (quitar tracking params, unificar formato)
+- ✅ Modal "Añadir web" con campo URL + botón fetch
+- ✅ Preview en vivo dentro del modal antes de guardar
+- ✅ Estado de carga (spinner) durante la extracción
+- ✅ Guardar bookmark en Supabase con categoría asignada
+- ✅ Manejo de errores (URL inválida, sitio sin metadatos)
 
-**Entregable:** flujo completo de añadir una web funcionando de principio a fin.
+**Entregable:** flujo completo de añadir una web funcionando de principio a fin. _(Las etiquetas del modal se posponen a la Fase 4, donde vive el sistema de tags.)_
 
 ---
 
