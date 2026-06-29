@@ -13,7 +13,7 @@ Un gestor de marcadores moderno, visual y de código abierto — pensado para qu
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-2ee6d6.svg)](#-cómo-contribuir)
 [![Stars](https://img.shields.io/github/stars/TU_USUARIO/atenea?style=social)](https://github.com/TU_USUARIO/atenea)
 
-[Demo en vivo](#) · [Capturas](#-capturas) · [Instalación](#-instalación) · [Roadmap](./ROADMAP.md)
+[Demo en vivo](#) · [Capturas](#-capturas) · [Instalación](#-instalación) · [Roadmap](./docs/ROADMAP.md)
 
 </div>
 
@@ -71,17 +71,21 @@ Pega un enlace y ATENEA hace el resto: extrae automáticamente el **título**, u
 
 ATENEA está construida con herramientas modernas, rápidas y de código abierto:
 
-- ⚡ **[Next.js 16](https://nextjs.org/)** — framework de React para una experiencia rápida y fluida.
-- 🗄️ **[Supabase](https://supabase.com/)** — base de datos PostgreSQL y autenticación.
-- 🎨 **[Tailwind CSS](https://tailwindcss.com/)** + **[shadcn/ui](https://ui.shadcn.com/)** — interfaz cuidada y accesible.
+- ⚡ **[Next.js 16](https://nextjs.org/)** (App Router) — framework de React para una experiencia rápida y fluida.
+- 🗄️ **[Supabase](https://supabase.com/)** — base de datos PostgreSQL y autenticación (en local vía Supabase CLI + Docker).
+- 🎨 **[Tailwind CSS v4](https://tailwindcss.com/)** + **[shadcn/ui](https://ui.shadcn.com/)** — interfaz cuidada y accesible.
+- ✨ **[GSAP](https://gsap.com/)** — animaciones de la landing page.
 - 🔍 **[Microlink](https://microlink.io/)** — extracción automática de metadatos y previews.
+- 🧪 **[Vitest](https://vitest.dev/)** + **[Biome](https://biomejs.dev/)** — tests, lint y formato.
 - 📘 **TypeScript** — código robusto y mantenible.
+
+> 🧭 La interfaz vive en dos rutas: `/` es la **landing** pública y `/app` es la **biblioteca** (la herramienta en sí).
 
 ---
 
 ## 📦 Instalación
 
-> Necesitas [Node.js 18+](https://nodejs.org/) y una cuenta gratuita en [Supabase](https://supabase.com/).
+> Necesitas [Node.js 20+](https://nodejs.org/) y [Docker](https://docs.docker.com/get-docker/) en marcha (para el Supabase local).
 
 ```bash
 # 1. Clona el repositorio
@@ -93,20 +97,43 @@ npm install
 
 # 3. Configura tus variables de entorno
 cp .env.example .env.local
-# Abre .env.local y añade tus claves de Supabase
+# Para desarrollo local ya viene con los valores por defecto de Supabase CLI.
 
-# 4. Arranca el servidor de desarrollo
-npm run dev
+# 4. Levanta Supabase local + el servidor de desarrollo (todo en uno)
+npm run up
 ```
 
-Abre [http://localhost:3000](http://localhost:3000) y empieza a guardar webs. 🎉
+`npm run up` reinicia el stack local de Supabase y arranca Next.js. Abre
+[http://localhost:3000](http://localhost:3000) (landing) o
+[http://localhost:3000/app](http://localhost:3000/app) (la biblioteca). 🎉
+
+> ¿Solo quieres el servidor sin tocar Supabase? Usa `npm run dev`.
 
 <details>
 <summary>📋 Variables de entorno necesarias</summary>
 
 ```env
+# Local: obtenlas con `npx supabase status` (la URL local es http://127.0.0.1:54421).
+# Producción: panel de Supabase → Project Settings → API.
 NEXT_PUBLIC_SUPABASE_URL=tu-url-de-supabase
 NEXT_PUBLIC_SUPABASE_ANON_KEY=tu-clave-anon
+```
+
+Consulta [`.env.example`](./.env.example) para todas las variables y
+[`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md) para el despliegue.
+
+</details>
+
+<details>
+<summary>🧰 Comandos útiles</summary>
+
+```bash
+npm run up        # Supabase local + dev (todo en uno)
+npm run dev       # solo Next.js
+npm run build     # build de producción
+npm test          # tests (Vitest)
+npm run lint      # lint (Biome)
+npm run format    # formato (Biome)
 ```
 
 </details>
@@ -115,18 +142,18 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=tu-clave-anon
 
 ## 🗺️ Roadmap
 
-ATENEA está en desarrollo activo. Algunas funcionalidades que llegarán:
+ATENEA está en desarrollo activo, por fases. Estado actual:
 
-- ✅ Guardado con extracción automática de metadatos
-- ✅ Categorías personalizables y etiquetas
-- ✅ Búsqueda instantánea + vistas tarjeta/lista
-- 🔜 Detección de enlaces duplicados
-- 🔜 Importar/exportar marcadores del navegador
-- 🔜 Comprobación automática de enlaces rotos
-- 🔜 Atajos de teclado (`Cmd+K`)
-- 🔜 Extensión de navegador "Guardar en ATENEA"
+- ✅ **Fase 0** — Cimientos: proyecto, diseño base y BD conectada
+- ✅ **Fase 1** — Categorías personalizables con color (crear/editar/eliminar)
+- 🔜 **Fase 2** — Guardar webs con extracción automática de metadatos
+- 🔜 **Fase 3** — Vistas de tarjetas y lista
+- 🔜 **Fase 4** — Búsqueda instantánea, etiquetas y filtros
+- 🔜 **Fase 5** — Notas, detalle y edición
+- 🔜 **Fase 6** — Autenticación y datos privados por usuario
+- 🔜 Fases 7–8 — Duplicados, import/export, enlaces rotos, `Cmd+K`, extensión…
 
-Consulta el [ROADMAP completo](./ROADMAP.md) para ver todas las fases.
+Consulta el [ROADMAP completo](./docs/ROADMAP.md) para ver todas las fases.
 
 ---
 
