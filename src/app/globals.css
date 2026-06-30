@@ -30,6 +30,34 @@
 }
 
 /*
+ * Tema claro (Fase 8). El script anti-parpadeo de layout.tsx fija
+ * `data-theme` en <html> antes del primer pintado. La identidad es dark-first;
+ * en claro el verde neón se oscurece para mantener contraste AA tanto como
+ * texto sobre fondos claros como en botones (texto = --bg, claro, sobre el
+ * verde). v1 de la paleta clara: refinable con /theme-engine.
+ */
+:root[data-theme="light"] {
+  --bg: #eef1f7;
+  --bg-2: #ffffff;
+  --panel: #ffffff;
+  --panel-2: #eef2f8;
+  --line: #d8e0ec;
+  --line-soft: #e6ebf3;
+  --txt: #3a4658;
+  --txt-dim: #5b6980;
+  --txt-mute: #8b98ad;
+  --txt-bright: #121b2a;
+  --neon: #3f7a00;
+  --neon-dim: #2f5d00;
+  --cyan: #0c8d80;
+  --blue: #2563eb;
+  --amber: #b06f0a;
+  --rose: #d83a4a;
+  --violet: #7c3aed;
+  --neon-glow: rgba(63, 122, 0, 0.16);
+}
+
+/*
  * Exponemos los tokens a Tailwind v4 para poder usar utilidades
  * como bg-bg, text-neon, border-line, font-mono, rounded-card, etc.
  */

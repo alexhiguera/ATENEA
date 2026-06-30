@@ -139,16 +139,16 @@ Este roadmap está dividido en **fases**, donde cada fase está pensada para com
 
 > **Objetivo:** preparar el proyecto para atraer usuarios y estrellas.
 
-- ⬜ Landing page pública con capturas y demo
-- ⬜ Colecciones/listas transversales (una web en varias listas)
-- ⬜ Extensión de navegador "Guardar en ATENEA"
-- ⬜ PWA instalable
-- ⬜ Modo claro/oscuro
-- ⬜ Internacionalización (español/inglés)
-- ⬜ Documentación para contribuir (`CONTRIBUTING.md`)
-- ⬜ Plantillas de issues y PRs
+- ✅ Landing page pública con capturas y demo _(ya existía: landing de marketing con GSAP)_
+- ✅ Colecciones/listas transversales (una web en varias listas)
+- ⬜ Extensión de navegador "Guardar en ATENEA" _(**aplazado**: codebase aparte, sesión propia)_
+- ✅ PWA instalable (manifest + icono; iconos PNG y SW offline quedan como pulido)
+- ✅ Modo claro/oscuro _(v1; paleta clara refinable con `/theme-engine`)_
+- ⬜ Internacionalización (español/inglés) _(**aplazado**: implica dependencia/refactor; sesión propia)_
+- ✅ Documentación para contribuir (`CONTRIBUTING.md`)
+- ✅ Plantillas de issues y PRs
 
-**Entregable:** proyecto listo para crecer en GitHub y recibir contribuciones.
+**Entregable:** proyecto listo para crecer en GitHub y recibir contribuciones. _(Extensión de navegador e i18n quedan como esfuerzos propios.)_
 
 ---
 

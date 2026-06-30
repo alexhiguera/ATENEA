@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 📖 Documentación
+    url: https://github.com/TU_USUARIO/atenea/wiki
+    about: Guías del proyecto (sincronizadas desde docs/).

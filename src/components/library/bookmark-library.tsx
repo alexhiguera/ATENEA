@@ -23,22 +23,26 @@ const SORT_KEY = "atenea:sort";
 type Props = {
   bookmarks: BookmarkWithCategory[];
   categories: Pick<Category, "id" | "name">[];
+  collections: { id: string; name: string }[];
   title: string;
   /** Nombre de la categoría activa, o null si no hay filtro. */
   activeName: string | null;
   activeTag: string | null;
   query: string | null;
   favorite: boolean;
+  activeCollectionName: string | null;
 };
 
 export function BookmarkLibrary({
   bookmarks,
   categories,
+  collections,
   title,
   activeName,
   activeTag,
   query,
   favorite,
+  activeCollectionName,
 }: Props) {
   const [view, setView] = useState<View>("cards");
   const [sort, setSort] = useState<SortKey>(DEFAULT_SORT);
@@ -79,7 +83,9 @@ export function BookmarkLibrary({
   );
 
   const count = sorted.length;
-  const isFiltered = Boolean(activeName || activeTag || query || favorite);
+  const isFiltered = Boolean(
+    activeName || activeTag || query || favorite || activeCollectionName,
+  );
 
   return (
     <>
@@ -95,6 +101,9 @@ export function BookmarkLibrary({
               <>
                 {"filtros: "}
                 {favorite && <b className="text-amber">★ favoritos</b>}
+                {activeCollectionName && (
+                  <b className="text-cyan"> ▤ {activeCollectionName}</b>
+                )}
                 {activeName && <b className="text-neon"> {activeName}</b>}
                 {activeTag && <b className="text-cyan"> #{activeTag}</b>}
                 {query && <b className="text-txt-bright"> “{query}”</b>}
@@ -186,6 +195,7 @@ export function BookmarkLibrary({
       <BookmarkDetailDialog
         bookmark={selected}
         categories={categories}
+        collections={collections}
         onClose={() => setSelected(null)}
         onDelete={onDelete}
       />

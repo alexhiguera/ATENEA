@@ -9,23 +9,29 @@ import {
   countAllBookmarks,
   listCategoriesWithCounts,
 } from "@/lib/categories/queries";
+import { listCollectionsWithCounts } from "@/lib/collections/queries";
 import { createClient } from "@/lib/supabase/server";
 import { listTagsWithCounts } from "@/lib/tags/queries";
 import { CategoryNav } from "./category-nav";
+import { CollectionNav } from "./collection-nav";
 import { LibraryViews } from "./library-views";
+import { ThemeToggle } from "./theme-toggle";
 
 export async function Sidebar({
   activeCat = "all",
   activeFav = false,
+  activeCollection = null,
 }: {
   activeCat?: string;
   activeFav?: boolean;
+  activeCollection?: string | null;
 }) {
   const supabase = await createClient();
   const [
     categories,
     totalCount,
     tags,
+    collections,
     {
       data: { user },
     },
@@ -33,6 +39,7 @@ export async function Sidebar({
     listCategoriesWithCounts(),
     countAllBookmarks(),
     listTagsWithCounts(),
+    listCollectionsWithCounts(),
     supabase.auth.getUser(),
   ]);
   const email = user?.email ?? "cuenta";
@@ -86,6 +93,15 @@ export async function Sidebar({
         />
       </div>
 
+      {/* Listas / colecciones (Fase 8) */}
+      <div className="mt-[6px]">
+        <SideHead>Listas</SideHead>
+        <CollectionNav
+          collections={collections}
+          activeCollection={activeCollection}
+        />
+      </div>
+
       {/* Tags rápidos (reales — Fase 4) */}
       <div className="mt-[6px]">
         <SideHead>Tags rápidos</SideHead>
@@ -120,14 +136,17 @@ export async function Sidebar({
             </span>
           </span>
         </Link>
-        <form action={signOut}>
-          <button
-            type="submit"
-            className="mt-1 w-full rounded-lg px-2 py-[7px] text-left font-mono text-[11.5px] text-txt-mute transition-colors hover:bg-panel hover:text-rose"
-          >
-            cerrar sesión →
-          </button>
-        </form>
+        <div className="mt-1 flex items-center gap-2">
+          <form action={signOut} className="flex-1">
+            <button
+              type="submit"
+              className="w-full rounded-lg px-2 py-[7px] text-left font-mono text-[11.5px] text-txt-mute transition-colors hover:bg-panel hover:text-rose"
+            >
+              cerrar sesión →
+            </button>
+          </form>
+          <ThemeToggle />
+        </div>
       </div>
     </aside>
   );

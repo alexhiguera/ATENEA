@@ -10,6 +10,37 @@ Las versiones se alinearán con los hitos del [ROADMAP](./ROADMAP.md).
 
 ## [Sin publicar]
 
+### Fase 8 — Crecimiento y comunidad (parcial) — 2026-06-30
+
+Preparar el proyecto para crecer. Extensión de navegador e i18n se aplazan.
+
+- **Colecciones / listas transversales**: una web puede estar en varias listas,
+  de forma ortogonal a las categorías. Migración `20260630050000` (`collections`
+  + `collection_bookmarks` N:M, RLS por usuario con el patrón `owner_id =
+  auth.uid()`). Capa de datos (`listCollectionsWithCounts`,
+  `getBookmarkCollections`, `setBookmarkCollections`), sección **"Listas"** en el
+  sidebar (`CollectionNav`: crear/eliminar/filtrar con `?col=`), filtro
+  combinable en `listBookmarks` (intersección de restricciones con las etiquetas)
+  y **gestión de pertenencia desde el modal de detalle**.
+- **Comunidad**: `docs/CONTRIBUTING.md` (puesta en marcha, checklist de calidad,
+  estilo de commits, flujo de PR) y plantillas en `.github/` (issue forms de bug
+  y propuesta + `PULL_REQUEST_TEMPLATE.md`).
+- **PWA instalable**: `app/manifest.ts` (Next enlaza el manifest solo) + icono
+  SVG (`public/icon.svg`), `theme_color`, `display: standalone`, `start_url:
+  /app` y metadatos `appleWebApp`. _Pendiente de pulido_: iconos PNG 192/512 y
+  un service worker offline (mejor tras el deploy).
+- **Modo claro/oscuro**: tokens de tema claro bajo `:root[data-theme="light"]`
+  (el verde neón se oscurece en claro para conservar contraste AA), script
+  **anti-parpadeo** en `layout.tsx` (fija el tema antes del primer pintado,
+  respeta `prefers-color-scheme` y `localStorage`) y `ThemeToggle` en el sidebar
+  y la landing. Es una **v1** de la paleta clara; refinable con `/theme-engine`.
+- **Decisión de alcance** (acordada con el mantenedor): la **landing pública**
+  ya existía; se **aplazan** la **extensión de navegador** (codebase aparte) y la
+  **i18n** (implica dependencia o refactor masivo), como esfuerzos propios.
+- Tests: +5 (validación de colecciones). Total 93.
+
+> ⚠️ Aplicar la nueva migración en local: `npm run up` (o `supabase db reset`).
+
 ### Fase 7 — Calidad de vida y robustez (parcial) — 2026-06-30
 
 Funcionalidades de uso diario. Dos tareas se aplazan al primer deploy.

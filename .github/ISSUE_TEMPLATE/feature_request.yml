@@ -1,0 +1,33 @@
+name: 💡 Propuesta de mejora
+description: Sugiere una idea o funcionalidad para ATENEA
+title: "[idea]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: ¿Tienes una idea? Nos encanta escucharlas. Revisa el ROADMAP por si ya está prevista.
+  - type: textarea
+    id: problema
+    attributes:
+      label: ¿Qué problema resuelve?
+      description: Describe la necesidad o el caso de uso.
+    validations:
+      required: true
+  - type: textarea
+    id: propuesta
+    attributes:
+      label: Propuesta
+      description: ¿Cómo te imaginas la solución?
+    validations:
+      required: true
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Alternativas consideradas (opcional)
+  - type: checkboxes
+    id: roadmap
+    attributes:
+      label: Comprobaciones
+      options:
+        - label: He revisado el ROADMAP y no está ya planificado.
+        - label: Encaja con la filosofía de mínimas dependencias del proyecto.

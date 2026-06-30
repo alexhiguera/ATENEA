@@ -3,6 +3,7 @@
 import { useGSAP } from "@gsap/react";
 import Link from "next/link";
 import { useRef } from "react";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { gsap } from "@/lib/gsap";
 
 const LINKS = [
@@ -79,12 +80,15 @@ export function LandingNav() {
           ))}
         </div>
 
-        <Link
-          href="/app"
-          className="rounded-lg bg-neon px-4 py-2 font-mono text-[13px] font-bold text-bg shadow-neon-glow transition-colors hover:bg-[#b4ff1a]"
-        >
-          Abrir app
-        </Link>
+        <div className="flex items-center gap-3">
+          <ThemeToggle />
+          <Link
+            href="/app"
+            className="rounded-lg bg-neon px-4 py-2 font-mono text-[13px] font-bold text-bg shadow-neon-glow transition-colors hover:bg-[#b4ff1a]"
+          >
+            Abrir app
+          </Link>
+        </div>
       </nav>
     </header>
   );

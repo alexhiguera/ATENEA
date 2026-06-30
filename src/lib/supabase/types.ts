@@ -37,6 +37,14 @@ export type Tag = {
   created_at: string;
 };
 
+export type Collection = {
+  id: string;
+  owner_id: string;
+  name: string;
+  slug: string;
+  created_at: string;
+};
+
 type Insert<T, Optional extends keyof T> = Omit<T, Optional> &
   Partial<Pick<T, Optional>>;
 
@@ -79,6 +87,18 @@ export type Database = {
         Row: { bookmark_id: string; tag_id: string };
         Insert: { bookmark_id: string; tag_id: string };
         Update: Partial<{ bookmark_id: string; tag_id: string }>;
+        Relationships: [];
+      };
+      collections: {
+        Row: Collection;
+        Insert: Insert<Collection, "id" | "created_at" | "owner_id">;
+        Update: Partial<Collection>;
+        Relationships: [];
+      };
+      collection_bookmarks: {
+        Row: { collection_id: string; bookmark_id: string };
+        Insert: { collection_id: string; bookmark_id: string };
+        Update: Partial<{ collection_id: string; bookmark_id: string }>;
         Relationships: [];
       };
     };

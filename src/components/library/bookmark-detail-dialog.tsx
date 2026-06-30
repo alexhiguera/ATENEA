@@ -9,6 +9,10 @@ import {
 import { faviconInitial, relativeTime } from "@/lib/bookmarks/format";
 import type { BookmarkWithCategory } from "@/lib/bookmarks/queries";
 import { displayHost } from "@/lib/bookmarks/url";
+import {
+  getBookmarkCollections,
+  setBookmarkCollections,
+} from "@/lib/collections/actions";
 import { renderMarkdown } from "@/lib/markdown";
 import type { Category } from "@/lib/supabase/types";
 import { MAX_TAGS_PER_BOOKMARK, normalizeTagName } from "@/lib/tags/helpers";
@@ -19,6 +23,7 @@ type Props = {
   /** null = cerrado. */
   bookmark: BookmarkWithCategory | null;
   categories: Pick<Category, "id" | "name">[];
+  collections: { id: string; name: string }[];
   onClose: () => void;
   onDelete: (id: string) => void;
 };
@@ -31,6 +36,7 @@ const fieldCls =
 export function BookmarkDetailDialog({
   bookmark,
   categories,
+  collections,
   onClose,
   onDelete,
 }: Props) {
@@ -46,6 +52,7 @@ export function BookmarkDetailDialog({
   const [tagInput, setTagInput] = useState("");
   const [faviconUrl, setFaviconUrl] = useState("");
   const [screenshotUrl, setScreenshotUrl] = useState("");
+  const [collectionIds, setCollectionIds] = useState<string[]>([]);
 
   const [refetching, setRefetching] = useState(false);
   const [refetchMsg, setRefetchMsg] = useState<string | null>(null);
@@ -67,6 +74,8 @@ export function BookmarkDetailDialog({
       setTagInput("");
       setFaviconUrl(bookmark.favicon_url ?? "");
       setScreenshotUrl(bookmark.screenshot_url ?? "");
+      setCollectionIds([]);
+      getBookmarkCollections(bookmark.id).then(setCollectionIds);
       setRefetchMsg(null);
       setSaveError(null);
       setShotError(false);
@@ -96,6 +105,11 @@ export function BookmarkDetailDialog({
     setTags([...tags, name]);
   };
   const removeTag = (name: string) => setTags(tags.filter((t) => t !== name));
+
+  const toggleCollection = (id: string) =>
+    setCollectionIds((ids) =>
+      ids.includes(id) ? ids.filter((c) => c !== id) : [...ids, id],
+    );
 
   const onRefetch = async () => {
     setRefetching(true);
@@ -129,8 +143,12 @@ export function BookmarkDetailDialog({
     fd.set("tags", tags.join(","));
     startTransition(async () => {
       const result: ActionResult = await updateBookmark(fd);
-      if (result.ok) onClose();
-      else setSaveError(result.error);
+      if (!result.ok) {
+        setSaveError(result.error);
+        return;
+      }
+      await setBookmarkCollections(bookmark.id, collectionIds);
+      onClose();
     });
   };
 
@@ -331,6 +349,34 @@ export function BookmarkDetailDialog({
                 />
               </div>
             </div>
+
+            {/* Listas / colecciones */}
+            {collections.length > 0 && (
+              <div>
+                <span className={labelCls}>Listas</span>
+                <div className="flex flex-wrap gap-[6px]">
+                  {collections.map((c) => {
+                    const on = collectionIds.includes(c.id);
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => toggleCollection(c.id)}
+                        aria-pressed={on}
+                        className={
+                          on
+                            ? "rounded-full border border-[rgba(46,230,214,.4)] bg-[rgba(46,230,214,.12)] px-[11px] py-[5px] font-mono text-[11.5px] text-cyan"
+                            : "rounded-full border border-line bg-bg-2 px-[11px] py-[5px] font-mono text-[11.5px] text-txt-dim transition-colors hover:border-cyan hover:text-cyan"
+                        }
+                      >
+                        {on ? "✓ " : "+ "}
+                        {c.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {/* Notas (markdown) */}
             <div>

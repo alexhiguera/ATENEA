@@ -18,6 +18,8 @@ export type BookmarkFilters = {
   q?: string;
   /** Limita a las entradas marcadas como favoritas. */
   favorite?: boolean;
+  /** Limita a las entradas de una colección (lista). */
+  collectionId?: string;
 };
 
 type RawRow = Bookmark & {
@@ -35,9 +37,11 @@ export async function listBookmarks(
 ): Promise<BookmarkWithCategory[]> {
   const supabase = await createClient();
 
-  // Filtro por etiqueta: resolvemos primero los ids de bookmark que la tienen,
-  // así el select principal sigue cargando TODAS las etiquetas de cada uno.
-  let restrictIds: string[] | null = null;
+  // Filtros por relación (etiqueta, colección): resolvemos primero los ids de
+  // bookmark que cumplen cada uno y los intersecamos, así el select principal
+  // sigue cargando TODAS las etiquetas de cada bookmark.
+  const idSets: string[][] = [];
+
   if (filters.tagName) {
     const { data: links, error } = await supabase
       .from("bookmark_tags")
@@ -45,7 +49,25 @@ export async function listBookmarks(
       .eq("tags.name", filters.tagName);
     if (error) throw error;
     const rows = (links ?? []) as unknown as { bookmark_id: string }[];
-    restrictIds = [...new Set(rows.map((r) => r.bookmark_id))];
+    idSets.push([...new Set(rows.map((r) => r.bookmark_id))]);
+  }
+
+  if (filters.collectionId) {
+    const { data: links, error } = await supabase
+      .from("collection_bookmarks")
+      .select("bookmark_id")
+      .eq("collection_id", filters.collectionId);
+    if (error) throw error;
+    idSets.push([...new Set((links ?? []).map((r) => r.bookmark_id))]);
+  }
+
+  let restrictIds: string[] | null = null;
+  if (idSets.length > 0) {
+    // Intersección de todos los conjuntos de restricción.
+    restrictIds = idSets.reduce((acc, set) => {
+      const allowed = new Set(set);
+      return acc.filter((id) => allowed.has(id));
+    });
     if (restrictIds.length === 0) return [];
   }
 
