@@ -10,6 +10,31 @@ Las versiones se alinearán con los hitos del [ROADMAP](./ROADMAP.md).
 
 ## [Sin publicar]
 
+### Fase 7 — Calidad de vida y robustez (parcial) — 2026-06-30
+
+Funcionalidades de uso diario. Dos tareas se aplazan al primer deploy.
+
+- **Detección de duplicados**: índice único `(owner_id, url)` (migración
+  `20260630040000`). Como la URL se guarda normalizada, basta para evitar
+  repetidos. `createBookmark` traduce el error `23505` a un mensaje claro
+  ("Ya tienes guardada esta web") y la importación los salta en silencio.
+- **Importar marcadores del navegador**: parser puro del formato estándar
+  Netscape (`src/lib/bookmarks/import.ts`) — extrae los `<A HREF>`, normaliza,
+  decodifica entidades y deduplica; ignora la jerarquía de carpetas. Acción
+  `importBookmarks` (salta los que ya tienes) y UI de subida en el perfil.
+- **Exportar a JSON**: ruta `GET /api/export` que descarga la biblioteca del
+  usuario (webs + categoría + etiquetas) como adjunto. Protegida por sesión/RLS.
+- **Atajos de teclado** (`KeyboardShortcuts`): **⌘/Ctrl+K** enfoca el buscador
+  (con pista `⌘K` en el input) y **N** abre "Añadir web" (vía evento de ventana
+  desacoplado, ignorando cuando escribes en un campo).
+- **Gestión de datos** centralizada en `/app/profile` (importar/exportar).
+- **Decisión de alcance** (acordada con el mantenedor): se **aplazan al deploy**
+  la **comprobación de enlaces rotos** (el cron necesita despliegue) y la
+  **caché de screenshots en Storage** (beneficio sobre todo en producción).
+- Tests: +6 (parser de importación). Total 88.
+
+> ⚠️ Aplicar la nueva migración en local: `npm run up` (o `supabase db reset`).
+
 ### Fase 6 — Autenticación y datos personales — 2026-06-30
 
 Cada usuario tiene ahora su propia biblioteca privada.

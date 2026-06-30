@@ -6,6 +6,7 @@ import { parseTags } from "@/lib/tags/helpers";
 import { setBookmarkTags } from "@/lib/tags/link";
 import { type BookmarkMeta, FetchMetaError, fetchMeta } from "./fetch-meta";
 import { hasErrors, validateBookmarkInput } from "./helpers";
+import { parseNetscapeBookmarks } from "./import";
 import { normalizeUrl } from "./url";
 
 export type ActionResult =
@@ -55,6 +56,13 @@ export async function createBookmark(
     .select("id")
     .single();
 
+  if (error?.code === "23505") {
+    return {
+      ok: false,
+      error: "Ya tienes guardada esta web.",
+      fields: { url: "Esta web ya está en tu biblioteca." },
+    };
+  }
   if (error || !data) {
     return { ok: false, error: error?.message ?? "No se pudo guardar." };
   }
@@ -159,6 +167,51 @@ export async function refetchMeta(id: string): Promise<RefetchResult> {
           : "No se pudieron extraer los metadatos.",
     };
   }
+}
+
+export type ImportResult =
+  | { ok: true; imported: number; skipped: number }
+  | { ok: false; error: string };
+
+/**
+ * Importa marcadores desde un archivo HTML estándar del navegador (Fase 7).
+ * Parsea, normaliza y deduplica; salta los que ya tienes (por `url`).
+ */
+export async function importBookmarks(
+  formData: FormData,
+): Promise<ImportResult> {
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) {
+    return { ok: false, error: "Selecciona un archivo de marcadores (.html)." };
+  }
+
+  const parsed = parseNetscapeBookmarks(await file.text());
+  if (parsed.length === 0) {
+    return { ok: false, error: "No se encontraron marcadores en el archivo." };
+  }
+
+  const supabase = await createClient();
+  const { data: existing, error: readError } = await supabase
+    .from("bookmarks")
+    .select("url");
+  if (readError) return { ok: false, error: readError.message };
+
+  const have = new Set((existing ?? []).map((row) => row.url));
+  const toInsert = parsed.filter((b) => !have.has(b.url));
+
+  if (toInsert.length > 0) {
+    const { error } = await supabase
+      .from("bookmarks")
+      .insert(toInsert.map((b) => ({ url: b.url, title: b.title })));
+    if (error) return { ok: false, error: error.message };
+  }
+
+  revalidatePath("/app");
+  return {
+    ok: true,
+    imported: toInsert.length,
+    skipped: parsed.length - toInsert.length,
+  };
 }
 
 /** Elimina un bookmark por id. */

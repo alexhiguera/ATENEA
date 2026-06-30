@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { ADD_BOOKMARK_EVENT } from "@/components/library/keyboard-shortcuts";
 import type { Category } from "@/lib/supabase/types";
 import { AddBookmarkDialog } from "./add-bookmark-dialog";
 
@@ -11,6 +12,13 @@ type Props = {
 /** Botón "Añadir web" + modal asociado (estado cliente). */
 export function AddBookmarkButton({ categories }: Props) {
   const [open, setOpen] = useState(false);
+
+  // Atajo de teclado "N": abre el modal (ver KeyboardShortcuts).
+  useEffect(() => {
+    const open = () => setOpen(true);
+    window.addEventListener(ADD_BOOKMARK_EVENT, open);
+    return () => window.removeEventListener(ADD_BOOKMARK_EVENT, open);
+  }, []);
 
   return (
     <>

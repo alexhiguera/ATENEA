@@ -124,14 +124,14 @@ Este roadmap está dividido en **fases**, donde cada fase está pensada para com
 
 > **Objetivo:** las funcionalidades que separan un proyecto de juguete de uno serio.
 
-- ⬜ Detección de duplicados al añadir (índice único en URL normalizada)
-- ⬜ Importar marcadores del navegador (archivo HTML estándar)
-- ⬜ Exportar biblioteca a JSON
-- ⬜ Comprobación de enlaces rotos (cron + badge LIVE/DOWN)
-- ⬜ Atajos de teclado (`Cmd+K` buscar, `N` nueva entrada)
-- ⬜ Caché de screenshots en Supabase Storage
+- ✅ Detección de duplicados al añadir (índice único `(owner_id, url)` normalizada)
+- ✅ Importar marcadores del navegador (archivo HTML estándar)
+- ✅ Exportar biblioteca a JSON
+- ⬜ Comprobación de enlaces rotos (cron + badge LIVE/DOWN) _(**aplazado al deploy**: el cron necesita despliegue)_
+- ✅ Atajos de teclado (`Cmd+K` buscar, `N` nueva entrada)
+- ⬜ Caché de screenshots en Supabase Storage _(**aplazado al deploy**: beneficio principalmente en producción)_
 
-**Entregable:** app robusta y cómoda para uso diario real.
+**Entregable:** app robusta y cómoda para uso diario real. _(Enlaces rotos y caché de screenshots se retoman junto al primer deploy en Vercel.)_
 
 ---
 

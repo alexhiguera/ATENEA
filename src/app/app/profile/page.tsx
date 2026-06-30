@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { DataManagement } from "@/components/library/data-management";
 import { signOut } from "@/lib/auth/actions";
 import {
   countAllBookmarks,
@@ -58,7 +59,14 @@ export default async function ProfilePage() {
           <Stat label="etiquetas" value={tags.length} />
         </dl>
 
-        <form action={signOut} className="border-t border-line pt-5">
+        <div className="border-t border-line pt-5">
+          <h2 className="mb-3 font-mono text-[12px] uppercase tracking-[.08em] text-txt-dim">
+            Gestión de datos
+          </h2>
+          <DataManagement />
+        </div>
+
+        <form action={signOut} className="mt-5 border-t border-line pt-5">
           <button
             type="submit"
             className="rounded-lg border border-line px-4 py-[10px] font-mono text-[13px] text-txt-dim transition-colors hover:border-rose hover:text-rose"
