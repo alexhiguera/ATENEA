@@ -5,17 +5,19 @@ import { faviconInitial, relativeTime } from "@/lib/bookmarks/format";
 import type { BookmarkWithCategory } from "@/lib/bookmarks/queries";
 import { displayHost } from "@/lib/bookmarks/url";
 import { BookmarkActions } from "./bookmark-actions";
+import { FavoriteButton } from "./favorite-button";
 import { TagChip } from "./tag-chip";
 
 type Props = {
   bookmark: BookmarkWithCategory;
   pending: boolean;
   onDelete: (id: string) => void;
+  onOpen: (bookmark: BookmarkWithCategory) => void;
 };
 
 const FALLBACK_COLOR = "#9fef00";
 
-export function BookmarkCard({ bookmark, pending, onDelete }: Props) {
+export function BookmarkCard({ bookmark, pending, onDelete, onOpen }: Props) {
   const [shotError, setShotError] = useState(false);
   const [iconError, setIconError] = useState(false);
 
@@ -28,8 +30,13 @@ export function BookmarkCard({ bookmark, pending, onDelete }: Props) {
 
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-card border border-line bg-gradient-to-b from-panel to-bg-2 transition-[transform,border-color,box-shadow] duration-150 hover:-translate-y-[3px] hover:border-[rgba(159,239,0,.35)] hover:shadow-[0_14px_40px_rgba(0,0,0,.5),0_0_24px_var(--neon-glow)]">
-      {/* Preview */}
-      <div className="relative h-[148px] overflow-hidden border-b border-line">
+      {/* Preview (abre el detalle al pulsar) */}
+      <button
+        type="button"
+        onClick={() => onOpen(bookmark)}
+        className="relative block h-[148px] w-full overflow-hidden border-b border-line text-left"
+      >
+        <span className="sr-only">Ver detalle de {title}</span>
         {showShot ? (
           // biome-ignore lint/performance/noImgElement: preview remoto sin configurar next/image (Fase 3)
           <img
@@ -56,7 +63,7 @@ export function BookmarkCard({ bookmark, pending, onDelete }: Props) {
         </span>
 
         <span className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent from-40% to-[rgba(11,16,25,.55)]" />
-      </div>
+      </button>
 
       {/* Cuerpo */}
       <div className="flex flex-col gap-[5px] px-4 pb-4 pt-[15px]">
@@ -77,9 +84,13 @@ export function BookmarkCard({ bookmark, pending, onDelete }: Props) {
               faviconInitial(bookmark.title, bookmark.url)
             )}
           </span>
-          <span className="truncate text-[15px] font-semibold leading-[1.2] tracking-[-.01em] text-txt-bright">
+          <button
+            type="button"
+            onClick={() => onOpen(bookmark)}
+            className="truncate text-left text-[15px] font-semibold leading-[1.2] tracking-[-.01em] text-txt-bright transition-colors hover:text-neon"
+          >
             {title}
-          </span>
+          </button>
         </div>
 
         <span className="mb-[3px] flex items-center gap-[5px] truncate font-mono text-[11.5px] text-cyan">
@@ -115,12 +126,19 @@ export function BookmarkCard({ bookmark, pending, onDelete }: Props) {
 
         <div className="mt-3 flex items-center justify-between border-t border-line pt-[11px] font-mono text-[10.5px] text-txt-mute">
           <span>added {relativeTime(bookmark.created_at)}</span>
-          <span className="opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
-            <BookmarkActions
-              bookmark={bookmark}
-              pending={pending}
-              onDelete={onDelete}
+          <span className="flex items-center">
+            <FavoriteButton
+              id={bookmark.id}
+              isFavorite={bookmark.is_favorite}
+              title={title}
             />
+            <span className="opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+              <BookmarkActions
+                bookmark={bookmark}
+                pending={pending}
+                onDelete={onDelete}
+              />
+            </span>
           </span>
         </div>
       </div>

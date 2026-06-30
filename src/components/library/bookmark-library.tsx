@@ -10,8 +10,10 @@ import {
   type SortKey,
   sortBookmarks,
 } from "@/lib/bookmarks/search";
+import type { Category } from "@/lib/supabase/types";
 import { cn } from "@/lib/utils";
 import { BookmarkCard } from "./bookmark-card";
+import { BookmarkDetailDialog } from "./bookmark-detail-dialog";
 import { BookmarkRow } from "./bookmark-row";
 
 type View = "cards" | "list";
@@ -20,23 +22,28 @@ const SORT_KEY = "atenea:sort";
 
 type Props = {
   bookmarks: BookmarkWithCategory[];
+  categories: Pick<Category, "id" | "name">[];
   title: string;
   /** Nombre de la categoría activa, o null si no hay filtro. */
   activeName: string | null;
   activeTag: string | null;
   query: string | null;
+  favorite: boolean;
 };
 
 export function BookmarkLibrary({
   bookmarks,
+  categories,
   title,
   activeName,
   activeTag,
   query,
+  favorite,
 }: Props) {
   const [view, setView] = useState<View>("cards");
   const [sort, setSort] = useState<SortKey>(DEFAULT_SORT);
   const [pendingId, setPendingId] = useState<string | null>(null);
+  const [selected, setSelected] = useState<BookmarkWithCategory | null>(null);
   const [, startTransition] = useTransition();
 
   // Recupera las preferencias (no en SSR para evitar mismatch de hidratación).
@@ -72,7 +79,7 @@ export function BookmarkLibrary({
   );
 
   const count = sorted.length;
-  const isFiltered = Boolean(activeName || activeTag || query);
+  const isFiltered = Boolean(activeName || activeTag || query || favorite);
 
   return (
     <>
@@ -87,7 +94,8 @@ export function BookmarkLibrary({
             {isFiltered ? (
               <>
                 {"filtros: "}
-                {activeName && <b className="text-neon">{activeName}</b>}
+                {favorite && <b className="text-amber">★ favoritos</b>}
+                {activeName && <b className="text-neon"> {activeName}</b>}
                 {activeTag && <b className="text-cyan"> #{activeTag}</b>}
                 {query && <b className="text-txt-bright"> “{query}”</b>}
                 {" · "}
@@ -157,6 +165,7 @@ export function BookmarkLibrary({
               bookmark={b}
               pending={pendingId === b.id}
               onDelete={onDelete}
+              onOpen={setSelected}
             />
           ))}
         </div>
@@ -168,10 +177,18 @@ export function BookmarkLibrary({
               bookmark={b}
               pending={pendingId === b.id}
               onDelete={onDelete}
+              onOpen={setSelected}
             />
           ))}
         </div>
       )}
+
+      <BookmarkDetailDialog
+        bookmark={selected}
+        categories={categories}
+        onClose={() => setSelected(null)}
+        onDelete={onDelete}
+      />
     </>
   );
 }

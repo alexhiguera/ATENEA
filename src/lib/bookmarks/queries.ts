@@ -16,6 +16,8 @@ export type BookmarkFilters = {
   tagName?: string;
   /** Texto de búsqueda full-text. */
   q?: string;
+  /** Limita a las entradas marcadas como favoritas. */
+  favorite?: boolean;
 };
 
 type RawRow = Bookmark & {
@@ -55,6 +57,7 @@ export async function listBookmarks(
     .order("created_at", { ascending: false });
 
   if (filters.categoryId) query = query.eq("category_id", filters.categoryId);
+  if (filters.favorite) query = query.eq("is_favorite", true);
   if (restrictIds) query = query.in("id", restrictIds);
   if (filters.q) {
     const tsquery = buildTsQuery(filters.q);

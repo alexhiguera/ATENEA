@@ -9,8 +9,15 @@ import {
 } from "@/lib/categories/queries";
 import { listTagsWithCounts } from "@/lib/tags/queries";
 import { CategoryNav } from "./category-nav";
+import { LibraryViews } from "./library-views";
 
-export async function Sidebar({ activeCat = "all" }: { activeCat?: string }) {
+export async function Sidebar({
+  activeCat = "all",
+  activeFav = false,
+}: {
+  activeCat?: string;
+  activeFav?: boolean;
+}) {
   const [categories, totalCount, tags] = await Promise.all([
     listCategoriesWithCounts(),
     countAllBookmarks(),
@@ -48,6 +55,12 @@ export async function Sidebar({ activeCat = "all" }: { activeCat?: string }) {
             tu biblioteca
           </div>
         </div>
+      </div>
+
+      {/* Vistas rápidas */}
+      <div className="mt-[6px]">
+        <SideHead>Vistas</SideHead>
+        <LibraryViews activeFav={activeFav} />
       </div>
 
       {/* Categorías */}

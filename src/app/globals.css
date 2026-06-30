@@ -103,3 +103,93 @@ body {
     animation: none !important;
   }
 }
+
+/*
+ * Notas en Markdown (Fase 5). El HTML lo genera `src/lib/markdown.ts` (subconjunto
+ * seguro). Estilos mínimos con los tokens del sistema; sin plugin de tipografía.
+ */
+.notes-prose {
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--txt);
+}
+.notes-prose > :first-child {
+  margin-top: 0;
+}
+.notes-prose > :last-child {
+  margin-bottom: 0;
+}
+.notes-prose p,
+.notes-prose ul,
+.notes-prose ol,
+.notes-prose blockquote,
+.notes-prose pre {
+  margin: 0.6em 0;
+}
+.notes-prose h1,
+.notes-prose h2,
+.notes-prose h3,
+.notes-prose h4,
+.notes-prose h5,
+.notes-prose h6 {
+  margin: 1em 0 0.4em;
+  color: var(--txt-bright);
+  font-weight: 700;
+  line-height: 1.25;
+}
+.notes-prose h1 {
+  font-size: 1.4em;
+}
+.notes-prose h2 {
+  font-size: 1.2em;
+}
+.notes-prose h3 {
+  font-size: 1.05em;
+}
+.notes-prose strong {
+  color: var(--txt-bright);
+  font-weight: 700;
+}
+.notes-prose a {
+  color: var(--cyan);
+  text-decoration: underline;
+}
+.notes-prose ul,
+.notes-prose ol {
+  padding-left: 1.4em;
+}
+.notes-prose li {
+  margin: 0.2em 0;
+}
+.notes-prose blockquote {
+  border-left: 3px solid var(--neon-dim);
+  padding-left: 0.9em;
+  color: var(--txt-dim);
+}
+.notes-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 0.1em 0.35em;
+}
+.notes-prose pre {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.8em 1em;
+  overflow-x: auto;
+}
+.notes-prose pre code {
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.notes-prose hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 1em 0;
+}

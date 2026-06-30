@@ -10,6 +10,36 @@ Las versiones se alinearán con los hitos del [ROADMAP](./ROADMAP.md).
 
 ## [Sin publicar]
 
+### Fase 5 — Notas, detalle y edición — 2026-06-30
+
+Cada web pasa a tener una ficha completa, editable y enriquecible.
+
+- **Vista de detalle + edición en un solo `<dialog>`** (`BookmarkDetailDialog`),
+  coherente con los modales existentes (evitamos una ruta `/app/[id]` nueva).
+  Modo "ver" con screenshot grande, metadatos, etiquetas y notas; modo "editar"
+  con título, descripción, categoría, etiquetas y notas. Se abre al pulsar la
+  preview o el título de una tarjeta/fila.
+- **Notas en Markdown** con **render propio sin dependencias** (`src/lib/markdown.ts`):
+  subconjunto seguro (encabezados, negrita, cursiva, código, listas, citas,
+  enlaces validados) que **escapa el HTML primero** (anti-XSS) y solo permite
+  esquemas `http(s)`/`mailto`. Estilos `.notes-prose` en `globals.css` con los
+  tokens del sistema, sin plugin de tipografía. Función pura y testeada.
+- **Botón "re-fetch"**: `refetchMeta` reextrae los metadatos de la URL guardada
+  vía Microlink y **rellena el formulario** (sin escribir en BD) para que el
+  usuario revise y guarde — así no se pisan ediciones manuales.
+- **Favoritos**: acción `toggleFavorite` + estrella ámbar (`FavoriteButton`,
+  optimista) en tarjetas, filas y detalle. Filtro **`?fav=1`** server-side,
+  combinable con el resto.
+- **Vistas en el sidebar** (`LibraryViews`): **Recientes** (vista por defecto,
+  orden cronológico) y **Favoritos** (`?fav=1`), conservando los demás filtros.
+- **`updateBookmark`**: edición completa con re-sincronización de etiquetas
+  (reusa `setBookmarkTags`). La **URL no se edita** (es la identidad del
+  bookmark; el trigger `updated_at` de Fase 0 marca la fecha de edición).
+- **Sin migración nueva**: las columnas `notes`, `is_favorite`, `updated_at` y
+  el trigger `set_updated_at` ya existían desde la Fase 0.
+- Tests: +13 (render de Markdown, apertura de detalle y favorito en tarjeta).
+  Total 78.
+
 ### Fase 4 — Búsqueda y filtrado — 2026-06-29
 
 Encontrar cualquier web al instante: búsqueda, etiquetas, filtros y orden.

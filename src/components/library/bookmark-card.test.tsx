@@ -34,7 +34,12 @@ const bookmark: BookmarkWithCategory = {
 describe("BookmarkCard", () => {
   it("muestra título, host, categoría y enlace de apertura", () => {
     render(
-      <BookmarkCard bookmark={bookmark} pending={false} onDelete={vi.fn()} />,
+      <BookmarkCard
+        bookmark={bookmark}
+        pending={false}
+        onDelete={vi.fn()}
+        onOpen={vi.fn()}
+      />,
     );
 
     expect(screen.getByText("Hack The Box")).toBeInTheDocument();
@@ -48,7 +53,12 @@ describe("BookmarkCard", () => {
 
   it("usa la inicial como favicon de respaldo cuando no hay imagen", () => {
     render(
-      <BookmarkCard bookmark={bookmark} pending={false} onDelete={vi.fn()} />,
+      <BookmarkCard
+        bookmark={bookmark}
+        pending={false}
+        onDelete={vi.fn()}
+        onOpen={vi.fn()}
+      />,
     );
     expect(screen.getByText("H")).toBeInTheDocument();
   });
@@ -56,9 +66,42 @@ describe("BookmarkCard", () => {
   it("invoca onDelete al pulsar eliminar", async () => {
     const onDelete = vi.fn();
     render(
-      <BookmarkCard bookmark={bookmark} pending={false} onDelete={onDelete} />,
+      <BookmarkCard
+        bookmark={bookmark}
+        pending={false}
+        onDelete={onDelete}
+        onOpen={vi.fn()}
+      />,
     );
     await userEvent.click(screen.getByRole("button", { name: /eliminar/i }));
     expect(onDelete).toHaveBeenCalledWith("b1");
+  });
+
+  it("abre el detalle al pulsar el título", async () => {
+    const onOpen = vi.fn();
+    render(
+      <BookmarkCard
+        bookmark={bookmark}
+        pending={false}
+        onDelete={vi.fn()}
+        onOpen={onOpen}
+      />,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Hack The Box" }));
+    expect(onOpen).toHaveBeenCalledWith(bookmark);
+  });
+
+  it("ofrece el botón de favorito", () => {
+    render(
+      <BookmarkCard
+        bookmark={bookmark}
+        pending={false}
+        onDelete={vi.fn()}
+        onOpen={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByRole("button", { name: /marcar .* como favorito/i }),
+    ).toBeInTheDocument();
   });
 });

@@ -94,12 +94,12 @@ Este roadmap está dividido en **fases**, donde cada fase está pensada para com
 
 > **Objetivo:** enriquecer cada entrada con información personal.
 
-- ⬜ Campo de notas (markdown) por bookmark
-- ⬜ Vista de detalle al hacer clic: screenshot grande + metadatos + notas
-- ⬜ Edición completa de una entrada (título, descripción, categoría, tags, notas)
-- ⬜ Botón "re-fetch" para refrescar metadatos y preview
-- ⬜ Favoritos / marcar como destacado
-- ⬜ Sección de "recientes" y "favoritos"
+- ✅ Campo de notas (markdown) por bookmark
+- ✅ Vista de detalle al hacer clic: screenshot grande + metadatos + notas
+- ✅ Edición completa de una entrada (título, descripción, categoría, tags, notas)
+- ✅ Botón "re-fetch" para refrescar metadatos y preview
+- ✅ Favoritos / marcar como destacado
+- ✅ Sección de "recientes" y "favoritos" _(Favoritos = filtro `?fav=1`; Recientes = vista por defecto, orden cronológico)_
 
 **Entregable:** cada web tiene su ficha completa y editable.
 
