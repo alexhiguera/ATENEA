@@ -20,6 +20,7 @@ const bookmark: BookmarkWithCategory = {
   is_favorite: false,
   status: "live",
   category_id: "c1",
+  owner_id: "u1",
   created_at: new Date().toISOString(),
   updated_at: new Date().toISOString(),
   category: {

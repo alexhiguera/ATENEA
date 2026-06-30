@@ -11,6 +11,7 @@ export type Category = {
   name: string;
   slug: string;
   color: string;
+  owner_id: string;
   created_at: string;
 };
 
@@ -25,6 +26,7 @@ export type Bookmark = {
   is_favorite: boolean;
   status: string;
   category_id: string | null;
+  owner_id: string;
   created_at: string;
   updated_at: string;
 };
@@ -43,7 +45,7 @@ export type Database = {
     Tables: {
       categories: {
         Row: Category;
-        Insert: Insert<Category, "id" | "created_at">;
+        Insert: Insert<Category, "id" | "created_at" | "owner_id">;
         Update: Partial<Category>;
         Relationships: [];
       };
@@ -62,6 +64,7 @@ export type Database = {
           | "is_favorite"
           | "status"
           | "category_id"
+          | "owner_id"
         >;
         Update: Partial<Bookmark>;
         Relationships: [];

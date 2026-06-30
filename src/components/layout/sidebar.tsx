@@ -2,11 +2,14 @@
 // La interactividad (crear/editar/eliminar, filtros) vive en componentes cliente
 // (CategoryNav, TagChip).
 
+import Link from "next/link";
 import { TagChip } from "@/components/library/tag-chip";
+import { signOut } from "@/lib/auth/actions";
 import {
   countAllBookmarks,
   listCategoriesWithCounts,
 } from "@/lib/categories/queries";
+import { createClient } from "@/lib/supabase/server";
 import { listTagsWithCounts } from "@/lib/tags/queries";
 import { CategoryNav } from "./category-nav";
 import { LibraryViews } from "./library-views";
@@ -18,11 +21,21 @@ export async function Sidebar({
   activeCat?: string;
   activeFav?: boolean;
 }) {
-  const [categories, totalCount, tags] = await Promise.all([
+  const supabase = await createClient();
+  const [
+    categories,
+    totalCount,
+    tags,
+    {
+      data: { user },
+    },
+  ] = await Promise.all([
     listCategoriesWithCounts(),
     countAllBookmarks(),
     listTagsWithCounts(),
+    supabase.auth.getUser(),
   ]);
+  const email = user?.email ?? "cuenta";
 
   return (
     <aside className="sticky top-0 flex h-screen flex-col overflow-y-auto border-r border-line bg-gradient-to-b from-bg-2 to-bg px-4 py-[22px]">
@@ -89,11 +102,32 @@ export async function Sidebar({
         </div>
       </div>
 
-      {/* Pie */}
-      <div className="mt-auto border-t border-line px-2 pb-1 pt-4 font-mono text-[11px] leading-[1.7] text-txt-mute">
-        <span className="text-neon">●</span> {totalCount} entradas
-        <br />
-        sync: <b className="text-neon">ok</b>
+      {/* Pie: cuenta */}
+      <div className="mt-auto border-t border-line pt-3">
+        <Link
+          href="/app/profile"
+          className="flex items-center gap-[10px] rounded-lg px-2 py-2 transition-colors hover:bg-panel"
+        >
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line bg-panel-2 font-mono text-[13px] font-bold uppercase text-neon">
+            {email.charAt(0)}
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate font-mono text-[12px] text-txt">
+              {email}
+            </span>
+            <span className="block font-mono text-[10.5px] text-txt-mute">
+              {totalCount} entradas · ver perfil
+            </span>
+          </span>
+        </Link>
+        <form action={signOut}>
+          <button
+            type="submit"
+            className="mt-1 w-full rounded-lg px-2 py-[7px] text-left font-mono text-[11.5px] text-txt-mute transition-colors hover:bg-panel hover:text-rose"
+          >
+            cerrar sesión →
+          </button>
+        </form>
       </div>
     </aside>
   );

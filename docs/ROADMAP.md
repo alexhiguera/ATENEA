@@ -109,14 +109,14 @@ Este roadmap está dividido en **fases**, donde cada fase está pensada para com
 
 > **Objetivo:** que cada usuario tenga su propia biblioteca privada.
 
-- ⬜ Configurar Supabase Auth (email + OAuth con Google/GitHub)
-- ⬜ Pantallas de login y registro
-- ⬜ Asociar bookmarks y categorías al usuario
-- ⬜ Actualizar políticas RLS para aislar datos por usuario
-- ⬜ Perfil de usuario básico
-- ⬜ Middleware de protección de rutas
+- ✅ Configurar Supabase Auth _(email + contraseña; OAuth Google/GitHub **aplazado** — requiere credenciales propias)_
+- ✅ Pantallas de login y registro
+- ✅ Asociar bookmarks y categorías al usuario (`owner_id`)
+- ✅ Actualizar políticas RLS para aislar datos por usuario (`owner_id = auth.uid()`)
+- ✅ Perfil de usuario básico (`/app/profile`)
+- ✅ Middleware de protección de rutas (`proxy.ts` en Next 16)
 
-**Entregable:** app multiusuario con datos privados por cuenta.
+**Entregable:** app multiusuario con datos privados por cuenta. _(OAuth y confirmación por email quedan listos para activar; ver CHANGELOG.)_
 
 ---
 

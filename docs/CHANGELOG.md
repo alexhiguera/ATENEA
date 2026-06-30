@@ -10,6 +10,47 @@ Las versiones se alinearán con los hitos del [ROADMAP](./ROADMAP.md).
 
 ## [Sin publicar]
 
+### Fase 6 — Autenticación y datos personales — 2026-06-30
+
+Cada usuario tiene ahora su propia biblioteca privada.
+
+- **Auth con email + contraseña** (Supabase Auth vía `@supabase/ssr`). Pantallas
+  propias `/login` y `/signup` (`AuthForm`) y Server Actions `signUp`/`signIn`/
+  `signOut` con validación pura testeada (`src/lib/auth/helpers.ts`).
+- **Decisión de alcance** (acordada con el mantenedor): **sin correo todavía** —
+  las confirmaciones por email están **desactivadas** (`enable_confirmations =
+  false`), así el registro deja sesión activa al instante en local sin SMTP.
+  **OAuth (Google/GitHub) aplazado**: requiere crear apps OAuth y secrets; el
+  resto de la fase no lo bloquea.
+- **Propiedad por usuario** (migración `20260630030000`): `owner_id` en
+  `categories` y `bookmarks` (con `default auth.uid()`, así los inserts del
+  cliente autenticado lo rellenan solos). El **slug de categoría** pasa a ser
+  único **por usuario**.
+- **RLS endurecido**: se sustituyen las políticas permisivas temporales (Fase 1)
+  por aislamiento real (`owner_id = auth.uid()`) en categorías y bookmarks.
+  `tags` queda como **vocabulario compartido** (lectura/inserción para
+  autenticados) y lo sensible —qué bookmark tiene qué etiqueta— se protege en
+  `bookmark_tags` (accesible solo si el bookmark es del usuario). `listTagsWith
+  Counts` ahora deriva del propio `bookmark_tags` para no filtrar etiquetas
+  ajenas.
+- **Categorías por defecto por usuario**: trigger `on_auth_user_created` en
+  `auth.users` que crea las 5 categorías del sistema para cada cuenta nueva.
+  El `seed.sql` global queda vacío (las defaults ahora son por usuario).
+- **Protección de rutas**: `proxy.ts` (Next 16 renombró `middleware` →
+  `proxy`) refresca la sesión y redirige a `/login` el acceso no autenticado a
+  `/app`. Las pantallas de acceso redirigen a `/app` si ya hay sesión.
+- **Perfil básico** (`/app/profile`): email, fecha de alta, contadores y cierre
+  de sesión. El sidebar muestra la cuenta y un botón de salir.
+- Tests: +4 (validación de credenciales). Total 82.
+
+> ⚠️ Aplicar la migración y recrear datos en local: `npm run up` (o
+> `supabase db reset`). Los datos previos sin `owner_id` quedan invisibles bajo
+> el nuevo RLS; crea una cuenta y el trigger generará tus categorías.
+>
+> Para **activar OAuth** más adelante: crear apps en Google/GitHub, añadir
+> `client_id`/`secret` y configurar los providers en `supabase/config.toml`,
+> más una ruta `/auth/callback` para el intercambio de código.
+
 ### Fase 5 — Notas, detalle y edición — 2026-06-30
 
 Cada web pasa a tener una ficha completa, editable y enriquecible.
