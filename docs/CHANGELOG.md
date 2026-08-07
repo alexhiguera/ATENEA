@@ -10,6 +10,56 @@ Las versiones se alinearán con los hitos del [ROADMAP](./ROADMAP.md).
 
 ## [Sin publicar]
 
+### Revisión integral y rumbo hacia el móvil — 2026-08-07
+
+Cerradas las Fases 0–8 y con la app en producción, tocaba mirar el proyecto
+entero en vez de la siguiente fase. El resultado es [`AUDIT.md`](./AUDIT.md) y
+cinco fases nuevas en el [ROADMAP](./ROADMAP.md).
+
+- **Decisión de arquitectura: el futuro cliente nativo hablará directo con
+  Supabase contra RLS**, con `supabase-js` + PKCE. Ni API REST propia ni BFF.
+  El motivo es que RLS ya es la frontera de autorización real —los Server
+  Actions apenas comprueban permisos por su cuenta porque la base de datos ya lo
+  hace—, así que un cliente nativo con el JWT del usuario obtiene las mismas
+  garantías sin escribir backend. Una API propia duplicaría la capa de datos y
+  crearía una segunda superficie de autorización que mantener sincronizada con
+  las políticas.
+  - **La consecuencia manda desde ya:** ninguna invariante puede vivir solo en un
+    Server Action, porque el móvil no ejecuta ese TypeScript. Las reglas bajan a
+    Postgres (`check`, `not null`, funciones RPC) y los Server Actions se quedan
+    como envoltorio fino que traduce errores a copy en español.
+  - Esto no es trabajo «para el móvil»: arregla un fallo que ya existe. Hoy
+    `createBookmark` encadena insert + etiquetas + colecciones **sin transacción**,
+    y `setBookmarkTags` está escrito para no lanzar nunca, así que un fallo a
+    mitad deja la entrada incompleta **en silencio**.
+  - Capacitor y React Native siguen fuera de alcance (regla de `CLAUDE.md`).
+- **Hallazgos críticos** (detalle y arreglo en `AUDIT.md`): `/api/fetch-meta` es
+  un proxy abierto sin sesión ni límite que gasta nuestra cuota de Microlink y
+  permite sondear hosts arbitrarios; `owner_id` admite NULL en `bookmarks` y
+  `categories`, lo que crea filas invisibles a RLS y desactiva el antiduplicados
+  —los NULL son distintos entre sí en un índice único—; no hay cabeceras de
+  seguridad pese a que la app pinta contenido de terceros; no se puede recuperar
+  la contraseña; y **no hay paginación en ningún sitio**, con `max_rows = 1000`
+  recortando en silencio a partir de los 1.001 bookmarks.
+- **Fases 9–13**: Endurecimiento (cierra con **v1.0.0**), Escala y rendimiento,
+  Cuenta y acceso, Base para el móvil, y Producto. Más un bloque transversal de
+  calidad. Cada tarea referencia su ID de hallazgo (`C1`, `R4`, `P1`…).
+- **Lo que más falta en tests** no son más casos, sino **tests de políticas RLS**.
+  Hay 143 casos, todos de lógica pura y componentes, y cero sobre la única
+  frontera de autorización del producto. Un fallo ahí es una fuga de datos entre
+  cuentas, no un bug.
+- **Correcciones de documentación.** El ROADMAP daba por pendientes el deploy en
+  Vercel y la caché de screenshots en Storage, ambos hechos. `ARCHITECTURE.md`
+  seguía describiendo el multiusuario como «planificado, Fase 6» cinco semanas
+  después de entregarlo, listaba 4 tablas de las 7 reales y su árbol de carpetas
+  se quedaba en la Fase 1: actualizado por completo.
+- **`mockup.html` no existe y nunca ha existido** — no está en el árbol de
+  trabajo ni en ningún commit, pese a citarse como fuente de verdad visual en
+  siete sitios, incluida la skill `/atenea-design-check`, cuya premisa entera es
+  auditar contra él. `ARCHITECTURE.md` pasa a decirlo explícitamente y a tratar
+  `DESIGN_SYSTEM.md` como única fuente visual, que es lo que ya era en la
+  práctica. Queda por decidir si se crea la maqueta o se retiran las referencias.
+
 ### Perfiles: nombre de usuario y avatar generado — 2026-08-07
 
 Primera pieza pensada para el **sistema colaborativo futuro**: hasta ahora la
