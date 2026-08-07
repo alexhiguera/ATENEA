@@ -26,12 +26,21 @@ describe("mapMicrolinkResponse", () => {
     });
   });
 
-  it("prefiere screenshot sobre image cuando existe", () => {
+  // La og:image gana: es permanente y gratis, mientras que la captura caduca
+  // en ~18 h y consume la cuota de 25/día del plan gratuito de Microlink.
+  it("prefiere image (og:image) sobre screenshot cuando existen ambas", () => {
     const meta = mapMicrolinkResponse(URL, {
       data: {
         screenshot: { url: "https://x/shot.png" },
         image: { url: "https://x/og.png" },
       },
+    });
+    expect(meta.screenshotUrl).toBe("https://x/og.png");
+  });
+
+  it("usa la captura cuando el sitio no tiene og:image", () => {
+    const meta = mapMicrolinkResponse(URL, {
+      data: { screenshot: { url: "https://x/shot.png" } },
     });
     expect(meta.screenshotUrl).toBe("https://x/shot.png");
   });

@@ -10,6 +10,36 @@ Las versiones se alinearán con los hitos del [ROADMAP](./ROADMAP.md).
 
 ## [Sin publicar]
 
+### Despliegue en Vercel y previsualizaciones reales — 2026-08-07
+
+- **Producción en Vercel** (`atenea-nu.vercel.app`) conectada a **Supabase
+  Cloud** (`hmjevrtyryziyprzkpwd`, eu-west-1, Postgres 17.6). Las 6 migraciones
+  previas están aplicadas en remoto. Variables `NEXT_PUBLIC_SUPABASE_URL`,
+  `NEXT_PUBLIC_SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` marcadas como
+  *sensitive*. Nota: `NEXT_PUBLIC_*` se incrusta en build, así que cambiarlas
+  exige redesplegar.
+- **Vercel Analytics y Speed Insights** en `layout.tsx`. Se auto-desactivan
+  fuera de Vercel, así que no envían nada en desarrollo local.
+- **Previsualización real de las URLs en las cards.** Antes solo se usaba la
+  `og:image`, así que ~30 % de los sitios (los que no la declaran) se quedaban
+  en el degradado para siempre. Ahora:
+  - `fetchMeta` hace una **segunda llamada con `screenshot=true` solo si el
+    sitio no tiene `og:image`**. Medido en el plan gratuito: la `og:image`
+    tarda 0,05 s y es permanente; la captura tarda 1,96 s y está limitada a
+    25/día (`x-rate-limit-limit: 25`). Pedirla siempre habría multiplicado por
+    40 la latencia de cada alta y agotado la cuota en 25 marcadores.
+  - **Decisión de arquitectura**: las capturas de Microlink traen
+    `expires` a ~18 h, así que guardarlas en `bookmarks.screenshot_url` habría
+    hecho que las cards volvieran al degradado al día siguiente **en silencio**
+    (el `onError` de la card lo habría tapado). Se copian a un bucket
+    `previews` de Supabase Storage (migración `20260807000000`, RLS por
+    `owner_id` como primera carpeta, lectura pública) y se guarda la URL
+    permanente. Las `og:image` no se copian: no caducan.
+  - Degradación en tres niveles: preview persistida → `og:image` → degradado.
+    Si la captura, la descarga o la subida fallan, se sigue guardando el
+    marcador; una card sin preview es mejor que un alta fallida.
+- Tests: +6 (`preview.test.ts` y prioridad `og:image` sobre captura). Total 99.
+
 ### Fase 8 — Crecimiento y comunidad (parcial) — 2026-06-30
 
 Preparar el proyecto para crecer. Extensión de navegador e i18n se aplazan.

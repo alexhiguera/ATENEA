@@ -5,6 +5,12 @@
  * respuesta de la API a nuestro tipo `BookmarkMeta`. `fetchMeta` hace la llamada
  * HTTP real y delega el mapeo. Microlink funciona sin clave; si existe
  * `MICROLINK_API_KEY` se envía para ampliar cuota (ver `.env.example`).
+ *
+ * Previsualizaciones (Fase 3): se prefiere la `og:image` del sitio porque es
+ * gratis, instantánea y permanente. Solo cuando no existe se pide una captura
+ * con `screenshot=true`, que en el plan gratuito cuesta ~2 s y está limitada a
+ * 25/día. Esa captura caduca en ~18 h, así que quien la guarde debe copiarla
+ * antes a Supabase Storage (ver `preview.ts`).
  */
 
 import { displayHost, normalizeUrl } from "./url";
@@ -55,26 +61,21 @@ export function mapMicrolinkResponse(
     title: cleanText(data.title) ?? displayHost(normalizedUrl),
     description: cleanText(data.description),
     faviconUrl: cleanText(data.logo?.url),
-    // En el plan gratuito no hay screenshot real; usamos la og:image como preview.
+    // og:image primero: permanente y sin coste. La captura solo aparece si se
+    // pidió expresamente con `screenshot=true` (segunda llamada de `fetchMeta`).
     screenshotUrl:
-      cleanText(data.screenshot?.url) ?? cleanText(data.image?.url),
+      cleanText(data.image?.url) ?? cleanText(data.screenshot?.url),
   };
 }
 
-/**
- * Llama a Microlink para una URL ya validada por quien invoca.
- * Lanza `FetchMetaError` si la URL no es válida o la API no resuelve el sitio.
- */
-export async function fetchMeta(
-  inputUrl: string,
-  options: { signal?: AbortSignal } = {},
-): Promise<BookmarkMeta> {
-  const normalized = normalizeUrl(inputUrl);
-  if (!normalized) {
-    throw new FetchMetaError("URL no válida.");
-  }
+/** Una llamada a Microlink. `screenshot` activa la captura (lenta, con cuota). */
+async function callMicrolink(
+  normalizedUrl: string,
+  options: { screenshot?: boolean; signal?: AbortSignal },
+): Promise<MicrolinkResponse> {
+  const params = new URLSearchParams({ url: normalizedUrl });
+  if (options.screenshot) params.set("screenshot", "true");
 
-  const endpoint = `${MICROLINK_ENDPOINT}/?url=${encodeURIComponent(normalized)}`;
   const headers: HeadersInit = { accept: "application/json" };
   if (process.env.MICROLINK_API_KEY) {
     headers["x-api-key"] = process.env.MICROLINK_API_KEY;
@@ -82,7 +83,10 @@ export async function fetchMeta(
 
   let res: Response;
   try {
-    res = await fetch(endpoint, { headers, signal: options.signal });
+    res = await fetch(`${MICROLINK_ENDPOINT}/?${params}`, {
+      headers,
+      signal: options.signal,
+    });
   } catch {
     throw new FetchMetaError(
       "No se pudo contactar con el servicio de metadatos.",
@@ -101,6 +105,43 @@ export async function fetchMeta(
       "No se pudieron extraer los metadatos de esa web.",
     );
   }
+  return json;
+}
 
-  return mapMicrolinkResponse(normalized, json);
+/**
+ * Llama a Microlink para una URL ya validada por quien invoca.
+ * Lanza `FetchMetaError` si la URL no es válida o la API no resuelve el sitio.
+ *
+ * Hace una segunda llamada pidiendo captura solo si el sitio no tiene
+ * `og:image`. Si esa segunda llamada falla (cuota agotada, timeout…) se
+ * devuelven los metadatos de la primera: preferimos una card sin preview a un
+ * alta fallida.
+ */
+export async function fetchMeta(
+  inputUrl: string,
+  options: { signal?: AbortSignal } = {},
+): Promise<BookmarkMeta> {
+  const normalized = normalizeUrl(inputUrl);
+  if (!normalized) {
+    throw new FetchMetaError("URL no válida.");
+  }
+
+  const meta = mapMicrolinkResponse(
+    normalized,
+    await callMicrolink(normalized, { signal: options.signal }),
+  );
+  if (meta.screenshotUrl) return meta;
+
+  try {
+    const shot = mapMicrolinkResponse(
+      normalized,
+      await callMicrolink(normalized, {
+        screenshot: true,
+        signal: options.signal,
+      }),
+    );
+    return { ...meta, screenshotUrl: shot.screenshotUrl };
+  } catch {
+    return meta;
+  }
 }

@@ -7,6 +7,7 @@ import { setBookmarkTags } from "@/lib/tags/link";
 import { type BookmarkMeta, FetchMetaError, fetchMeta } from "./fetch-meta";
 import { hasErrors, validateBookmarkInput } from "./helpers";
 import { parseNetscapeBookmarks } from "./import";
+import { resolvePreviewUrl } from "./preview";
 import { normalizeUrl } from "./url";
 
 export type ActionResult =
@@ -53,7 +54,7 @@ export async function createBookmark(
       screenshot_url: screenshotUrl.trim() || null,
       category_id: categoryId || null,
     })
-    .select("id")
+    .select("id, owner_id")
     .single();
 
   if (error?.code === "23505") {
@@ -65,6 +66,21 @@ export async function createBookmark(
   }
   if (error || !data) {
     return { ok: false, error: error?.message ?? "No se pudo guardar." };
+  }
+
+  // Las capturas de Microlink caducan en ~18 h: se copian a Storage antes de
+  // que la card las necesite. Si la copia falla se queda la URL original.
+  const persisted = await resolvePreviewUrl(
+    supabase,
+    data.owner_id,
+    data.id,
+    screenshotUrl.trim() || null,
+  );
+  if (persisted && persisted !== screenshotUrl.trim()) {
+    await supabase
+      .from("bookmarks")
+      .update({ screenshot_url: persisted })
+      .eq("id", data.id);
   }
 
   const tags = parseTags(String(formData.get("tags") ?? ""));
@@ -95,6 +111,16 @@ export async function updateBookmark(
   const categoryId = String(formData.get("category_id") ?? "");
 
   const supabase = await createClient();
+
+  // `refetchMeta` puede traer una captura efímera de Microlink: se persiste
+  // antes de guardarla para que no caduque (ver `preview.ts`).
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const previewUrl = user
+    ? await resolvePreviewUrl(supabase, user.id, id, screenshotUrl || null)
+    : screenshotUrl || null;
+
   const { error } = await supabase
     .from("bookmarks")
     .update({
@@ -102,7 +128,7 @@ export async function updateBookmark(
       description: description || null,
       notes: notes || null,
       favicon_url: faviconUrl || null,
-      screenshot_url: screenshotUrl || null,
+      screenshot_url: previewUrl,
       category_id: categoryId || null,
     })
     .eq("id", id);
