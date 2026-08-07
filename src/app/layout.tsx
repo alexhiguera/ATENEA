@@ -1,3 +1,5 @@
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
@@ -48,7 +50,12 @@ export default function RootLayout({
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: script propio anti-parpadeo de tema, sin datos externos */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
-      <body className="min-h-full">{children}</body>
+      <body className="min-h-full">
+        {children}
+        {/* Métricas de Vercel: solo se cargan en despliegues de Vercel. */}
+        <Analytics />
+        <SpeedInsights />
+      </body>
     </html>
   );
 }
