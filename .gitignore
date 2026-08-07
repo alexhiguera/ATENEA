@@ -40,6 +40,10 @@ yarn-error.log*
 # claude code (ajustes locales; las skills del proyecto SÍ se versionan)
 .claude/settings.local.json
 
+# agent skills externas (se reinstalan con `npx skills add`; el lockfile SÍ se
+# versiona para que todo el mundo instale la misma versión)
+/.agents
+
 # supabase (datos locales de docker)
 /supabase/.branches
 /supabase/.temp
