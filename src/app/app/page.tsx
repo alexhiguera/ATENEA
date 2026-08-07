@@ -48,18 +48,16 @@ export default async function LibraryPage({
         : "todas las webs";
 
   return (
-    // En móvil una sola columna: la sidebar sale del flujo (drawer) y la
-    // navegación vive en la tab bar inferior que monta `AppShell`.
-    <div className="min-h-screen md:grid md:grid-cols-[250px_1fr]">
-      <KeyboardShortcuts />
-      <AppShell>
+    <AppShell
+      sidebar={
         <Sidebar
           activeCat={cat}
           activeFav={favorite}
           activeCollection={col ?? null}
         />
-      </AppShell>
-
+      }
+    >
+      <KeyboardShortcuts />
       {/* `pb` inferior deja hueco a la tab bar (56px + área segura). */}
       <main className="max-w-[1240px] px-4 pb-[104px] pt-4 md:px-[30px] md:pb-[60px] md:pt-[22px]">
         <Topbar />
@@ -76,6 +74,6 @@ export default async function LibraryPage({
           activeCollectionName={activeCollection ? activeCollection.name : null}
         />
       </main>
-    </div>
+    </AppShell>
   );
 }

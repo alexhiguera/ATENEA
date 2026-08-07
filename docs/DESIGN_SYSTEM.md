@@ -217,10 +217,19 @@ a medias.
 | Rejilla de cards | 1 columna | `auto-fill` desde 320px |
 | Padding del contenido | 16px | 30px |
 
+**La tab bar solo lleva destinos globales**: Biblioteca · Favoritos · **+** ·
+Perfil · Ajustes. Nada contextual. Filtrar por categoría, lista o etiqueta es una
+acción *de la biblioteca*, así que su disparador vive en esa pantalla (junto al
+buscador) y no en la barra de navegación.
+
 **La tab bar nunca se tapa.** Un panel que oculta la navegación al abrirse deja
 al usuario sin salida y convierte la pestaña activa en un sinsentido. La hoja de
 filtros se detiene en `bottom-[calc(56px+env(safe-area-inset-bottom))]` y la tab
 bar va por encima (`z-50` frente a `z-40`).
+
+**Perfil y Ajustes son cosas distintas.** Perfil responde «qué tengo» (cifras,
+rankings, actividad); Ajustes, «cómo se comporta la app» (tema, datos, sesión).
+Mezclarlos hace que ninguna de las dos pantallas tenga un propósito claro.
 
 **Toda pantalla de `/app` usa el mismo armazón.** Perfil incluida: nada de
 pantallas emergentes con «← volver» propio. Si se navega con la tab bar, se

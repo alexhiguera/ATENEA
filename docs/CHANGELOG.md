@@ -66,9 +66,30 @@ fijada tapando la biblioteca. En toda la app (sin contar la landing) había
   Antes solo se mostraban en la vista previa y se guardaban tal cual venían de
   Microlink, sin posibilidad de corregirlos. El prefill **no pisa lo que el
   usuario ya haya escrito**.
-- Tests: +12 (`app-shell.test.tsx`, `add-bookmark-form.test.tsx`), incluidos uno
-  que fija la regla de que la tab bar siga accesible con la hoja abierta y otro
-  que cubre el prefill no destructivo. Total 111.
+- **Separación filtros / ajustes** (feedback del mantenedor: la pestaña
+  «Filtros» no era coherente). La tab bar pasa a llevar **solo destinos
+  globales**: Biblioteca · Favoritos · **+** · Perfil · **Ajustes** (rueda).
+  - Filtrar es contextual de la biblioteca, así que su disparador se traslada
+    junto al buscador (`FiltersButton`, solo móvil). `AppShell` pasa a envolver
+    la página entera y expone el estado de la hoja por contexto
+    (`useFiltersSheet`), que es lo que permite abrirla desde el contenido.
+  - **`/app/ajustes`** (nueva): apariencia, gestión de datos, atajos de teclado
+    y cierre de sesión, en filas tipo lista de ajustes nativa. Va
+    `force-dynamic`: es la única pantalla de `/app` sin datos propios, así que
+    Next intentaba prerenderizarla y el `useSearchParams` del armazón lo impedía.
+- **Perfil rediseñado mobile-first**, y ya no mezcla identidad con ajustes:
+  - 7 cifras (entradas, favoritos, categorías, listas, etiquetas, altas en 30
+    días y sin categoría — esta última en ámbar si hay pendientes) en rejilla de
+    2 columnas en móvil y 3–4 en escritorio.
+  - Rankings de **categorías y listas más usadas** con barra proporcional, cada
+    fila enlazando a su filtro; nube de **etiquetas más usadas**; y cuándo se
+    guardó la última entrada.
+  - Estado vacío con llamada a la acción cuando la biblioteca no tiene nada.
+  - `getLibraryStats` usa `count: "exact"` con `head: true`: devuelve solo
+    números, sin descargar la biblioteca entera para contarla en el cliente.
+- Tests: +14 (`app-shell.test.tsx`, `add-bookmark-form.test.tsx`), incluidos uno
+  que fija que la tab bar siga accesible con la hoja abierta, otro que comprueba
+  que la tab bar no lleva filtros y otro del prefill no destructivo. Total 113.
 
 ### Despliegue en Vercel y previsualizaciones reales — 2026-08-07
 

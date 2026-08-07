@@ -11,11 +11,11 @@ export default async function NewBookmarkPage() {
   const categories = await listCategoriesWithCounts();
 
   return (
-    <div className="min-h-screen md:grid md:grid-cols-[250px_1fr]">
-      <AppShell>
+    <AppShell
+      sidebar={
         <Sidebar activeCat="all" activeFav={false} activeCollection={null} />
-      </AppShell>
-
+      }
+    >
       <main className="mx-auto w-full max-w-[640px] px-4 pb-[104px] pt-6 md:px-[30px] md:pb-[60px] md:pt-[40px]">
         <h1 className="mb-5 font-mono text-[20px] font-bold tracking-[-.01em] text-txt-bright md:text-[24px]">
           <span className="text-neon">&gt;</span> nueva entrada
@@ -25,6 +25,6 @@ export default async function NewBookmarkPage() {
           <AddBookmarkForm categories={categories} />
         </div>
       </main>
-    </div>
+    </AppShell>
   );
 }
