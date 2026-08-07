@@ -61,34 +61,43 @@ export function AppShell({ children }: Props) {
 
   return (
     <>
-      {/* Fondo oscurecido: solo existe en móvil, con el drawer abierto. */}
+      {/* Fondo oscurecido: solo existe en móvil, con la hoja abierta. */}
       {open && (
         <button
           type="button"
-          aria-label="Cerrar menú"
+          aria-label="Cerrar filtros"
           onClick={() => setOpen(false)}
-          className="fixed inset-0 z-40 bg-[rgba(5,8,13,.72)] backdrop-blur-sm md:hidden"
+          className="fixed inset-0 z-30 bg-[rgba(5,8,13,.72)] backdrop-blur-sm md:hidden"
         />
       )}
 
       <aside
         className={cn(
-          "z-50 flex w-[86vw] max-w-[320px] flex-col overflow-y-auto border-r border-line bg-gradient-to-b from-bg-2 to-bg px-4 py-[22px]",
-          "fixed inset-y-0 left-0 transition-[transform,visibility] duration-200 ease-out motion-reduce:transition-none",
-          // `invisible` saca el drawer cerrado del orden de tabulación sin
-          // necesitar `inert`, que en escritorio dejaría la sidebar inerte.
-          open ? "visible translate-x-0" : "invisible -translate-x-full",
+          "flex flex-col overflow-y-auto border-line bg-gradient-to-b from-bg-2 to-bg px-4",
+          // Móvil: hoja inferior que se detiene por encima de la tab bar, para
+          // que la navegación siga visible y la pestaña activa tenga sentido.
+          "fixed inset-x-0 bottom-[calc(56px+env(safe-area-inset-bottom))] top-auto z-40 max-h-[68dvh] rounded-t-[18px] border-t py-4",
+          "transition-[transform,visibility] duration-200 ease-out motion-reduce:transition-none",
+          // `invisible` la saca del orden de tabulación sin necesitar `inert`,
+          // que en escritorio dejaría la sidebar entera inerte.
+          open ? "visible translate-y-0" : "invisible translate-y-full",
           // Escritorio: columna estática del grid, siempre visible y navegable.
-          "md:visible md:sticky md:top-0 md:h-screen md:w-auto md:max-w-none md:translate-x-0",
+          "md:visible md:sticky md:inset-x-auto md:bottom-auto md:top-0 md:z-auto md:h-screen md:max-h-none md:translate-y-0 md:rounded-none md:border-r md:border-t-0 md:py-[22px]",
         )}
       >
+        {/* Asa de arrastre: señal visual de «esto se cierra deslizando». */}
+        <span
+          aria-hidden="true"
+          className="mx-auto mb-3 h-1 w-10 shrink-0 rounded-full bg-line md:hidden"
+        />
         {children}
       </aside>
 
       {/* Tab bar inferior (solo móvil). `pb` respeta el área segura de iOS. */}
       <nav
         aria-label="Navegación principal"
-        className="fixed inset-x-0 bottom-0 z-30 flex items-stretch border-t border-line bg-[rgba(11,16,25,.92)] backdrop-blur-[12px] pb-[env(safe-area-inset-bottom)] md:hidden"
+        // z-50: por encima de la hoja de filtros, que se detiene justo aquí.
+        className="fixed inset-x-0 bottom-0 z-50 flex items-stretch border-t border-line bg-[rgba(11,16,25,.92)] backdrop-blur-[12px] pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         <TabLink href="/app" active={isLibrary} label="Biblioteca">
           <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
@@ -127,13 +136,15 @@ export function AppShell({ children }: Props) {
           <circle cx="12" cy="7" r="4" />
         </TabLink>
 
+        {/* «Filtros», no «Menú»: lo que hay dentro son categorías, listas y
+            etiquetas. La cuenta y el tema viven en la pestaña Perfil. */}
         <TabButton
-          onClick={() => setOpen(true)}
+          onClick={() => setOpen((v) => !v)}
           active={open}
-          label="Menú"
+          label="Filtros"
           expanded={open}
         >
-          <path d="M3 6h18M3 12h18M3 18h18" />
+          <path d="M4 6h16M7 12h10M10 18h4" />
         </TabButton>
       </nav>
     </>

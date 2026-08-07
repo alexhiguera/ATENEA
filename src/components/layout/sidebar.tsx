@@ -48,8 +48,8 @@ export async function Sidebar({
     // El contenedor (columna fija en escritorio, drawer en móvil) lo pone
     // `AppShell`; aquí solo va el contenido.
     <>
-      {/* Marca */}
-      <div className="flex items-center gap-[11px] px-[6px] pb-[22px]">
+      {/* Marca — en móvil la hoja es solo de filtros, la marca sobra. */}
+      <div className="hidden items-center gap-[11px] px-[6px] pb-[22px] md:flex">
         <div className="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-[9px] border border-line bg-gradient-to-br from-[#1a2535] to-[#0d141d] shadow-[0_0_0_1px_rgba(159,239,0,.15),0_0_20px_var(--neon-glow)]">
           <svg
             width="20"
@@ -120,8 +120,8 @@ export async function Sidebar({
         </div>
       </div>
 
-      {/* Pie: cuenta */}
-      <div className="mt-auto border-t border-line pt-3">
+      {/* Pie: cuenta — en móvil todo esto vive en la pestaña Perfil. */}
+      <div className="mt-auto hidden border-t border-line pt-3 md:block">
         <Link
           href="/app/profile"
           className="flex items-center gap-[10px] rounded-lg px-2 py-2 transition-colors hover:bg-panel"

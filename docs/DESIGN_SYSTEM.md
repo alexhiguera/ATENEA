@@ -209,12 +209,22 @@ a medias.
 
 | Elemento | < 768px | ≥ 768px |
 |---|---|---|
-| Sidebar | Drawer deslizante desde la izquierda, con fondo oscurecido | Columna fija de 250px |
-| Navegación principal | Tab bar inferior fija | Sidebar |
+| Sidebar | Hoja inferior «Filtros», detenida **encima** de la tab bar | Columna fija de 250px |
+| Navegación principal | Tab bar inferior fija, siempre visible | Sidebar |
 | Acción «Añadir web» | Botón circular neón en el centro de la tab bar | Botón en la topbar |
+| Marca y pie de cuenta | Ocultos (viven en la pestaña Perfil) | Visibles en la sidebar |
 | Modales | *Bottom sheet* (pegado abajo, ancho completo, esquinas superiores redondeadas) | Modal centrado |
 | Rejilla de cards | 1 columna | `auto-fill` desde 320px |
 | Padding del contenido | 16px | 30px |
+
+**La tab bar nunca se tapa.** Un panel que oculta la navegación al abrirse deja
+al usuario sin salida y convierte la pestaña activa en un sinsentido. La hoja de
+filtros se detiene en `bottom-[calc(56px+env(safe-area-inset-bottom))]` y la tab
+bar va por encima (`z-50` frente a `z-40`).
+
+**Toda pantalla de `/app` usa el mismo armazón.** Perfil incluida: nada de
+pantallas emergentes con «← volver» propio. Si se navega con la tab bar, se
+vuelve con la tab bar.
 
 Reglas de la capa móvil:
 

@@ -42,7 +42,21 @@ fijada tapando la biblioteca. En toda la app (sin contar la landing) había
   se cerraba justo al abrirlo. Sustituido por comparación del valor serializado
   durante el render (patrón de React para reaccionar a cambios de props), sin
   `useEffect`.
-- Tests: +6 (`app-shell.test.tsx`). Total 105.
+- **Corrección tras probarlo en móvil** (feedback del mantenedor): el cajón
+  lateral tapaba la tab bar al abrirse, así que abrir el «Menú» equivalía a
+  perder la navegación. Rediseñado:
+  - «Menú» pasa a ser **«Filtros»** — es lo que contiene de verdad
+    (categorías, listas, etiquetas) — y sube como **hoja inferior que se detiene
+    encima de la tab bar**, que queda siempre visible y con la pestaña marcada.
+    El botón alterna: un segundo toque cierra.
+  - La **marca y el pie de cuenta se ocultan en móvil**: son ruido en una hoja
+    de filtros. El selector de tema se traslada a Perfil, que si no quedaría
+    inalcanzable en móvil.
+  - **Perfil usa el mismo armazón** que la biblioteca: conserva la tab bar en
+    móvil y gana sidebar en escritorio (no la tenía). Fuera el enlace
+    «← volver», que hacía que la pantalla se comportara como un emergente.
+- Tests: +8 (`app-shell.test.tsx`), incluido uno que fija la regla de que la tab
+  bar siga accesible con la hoja abierta. Total 107.
 
 ### Despliegue en Vercel y previsualizaciones reales — 2026-08-07
 

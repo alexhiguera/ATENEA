@@ -23,42 +23,42 @@ describe("AppShell", () => {
     expect(screen.getAllByText("contenido de la sidebar")).toHaveLength(1);
   });
 
-  it("arranca con el drawer cerrado y sin fondo oscurecido", () => {
+  it("arranca con la hoja cerrada y sin fondo oscurecido", () => {
     renderShell();
-    expect(screen.getByRole("button", { name: "Menú" })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: "Filtros" })).toHaveAttribute(
       "aria-expanded",
       "false",
     );
     expect(
-      screen.queryByRole("button", { name: "Cerrar menú" }),
+      screen.queryByRole("button", { name: "Cerrar filtros" }),
     ).not.toBeInTheDocument();
   });
 
-  it("abre el drawer al pulsar Menú y lo cierra desde el fondo", async () => {
+  it("abre la hoja al pulsar Filtros y la cierra desde el fondo", async () => {
     const user = userEvent.setup();
     renderShell();
 
-    await user.click(screen.getByRole("button", { name: "Menú" }));
-    expect(screen.getByRole("button", { name: "Menú" })).toHaveAttribute(
+    await user.click(screen.getByRole("button", { name: "Filtros" }));
+    expect(screen.getByRole("button", { name: "Filtros" })).toHaveAttribute(
       "aria-expanded",
       "true",
     );
 
-    await user.click(screen.getByRole("button", { name: "Cerrar menú" }));
-    expect(screen.getByRole("button", { name: "Menú" })).toHaveAttribute(
+    await user.click(screen.getByRole("button", { name: "Cerrar filtros" }));
+    expect(screen.getByRole("button", { name: "Filtros" })).toHaveAttribute(
       "aria-expanded",
       "false",
     );
   });
 
-  it("libera el scroll del body al cerrar el drawer", async () => {
+  it("libera el scroll del body al cerrar la hoja", async () => {
     const user = userEvent.setup();
     renderShell();
 
-    await user.click(screen.getByRole("button", { name: "Menú" }));
+    await user.click(screen.getByRole("button", { name: "Filtros" }));
     expect(document.body.style.overflow).toBe("hidden");
 
-    await user.click(screen.getByRole("button", { name: "Cerrar menú" }));
+    await user.click(screen.getByRole("button", { name: "Cerrar filtros" }));
     expect(document.body.style.overflow).not.toBe("hidden");
   });
 
@@ -72,6 +72,32 @@ describe("AppShell", () => {
     expect(onAdd).toHaveBeenCalledTimes(1);
 
     window.removeEventListener(ADD_BOOKMARK_EVENT, onAdd);
+  });
+
+  // El fallo del diseño anterior: el cajón lateral tapaba la tab bar, así que
+  // abrir el menú equivalía a perder la navegación.
+  it("mantiene la tab bar accesible con la hoja de filtros abierta", async () => {
+    const user = userEvent.setup();
+    renderShell();
+
+    await user.click(screen.getByRole("button", { name: "Filtros" }));
+
+    expect(screen.getByRole("link", { name: "Biblioteca" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Favoritos" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Añadir web" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Perfil" })).toBeVisible();
+  });
+
+  it("el botón Filtros alterna: un segundo toque cierra la hoja", async () => {
+    const user = userEvent.setup();
+    renderShell();
+    const trigger = screen.getByRole("button", { name: "Filtros" });
+
+    await user.click(trigger);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+
+    await user.click(trigger);
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
   });
 
   it("marca Biblioteca como pestaña activa en /app sin filtros", () => {
