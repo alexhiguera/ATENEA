@@ -45,7 +45,9 @@ export async function Sidebar({
   const email = user?.email ?? "cuenta";
 
   return (
-    <aside className="sticky top-0 flex h-screen flex-col overflow-y-auto border-r border-line bg-gradient-to-b from-bg-2 to-bg px-4 py-[22px]">
+    // El contenedor (columna fija en escritorio, drawer en móvil) lo pone
+    // `AppShell`; aquí solo va el contenido.
+    <>
       {/* Marca */}
       <div className="flex items-center gap-[11px] px-[6px] pb-[22px]">
         <div className="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-[9px] border border-line bg-gradient-to-br from-[#1a2535] to-[#0d141d] shadow-[0_0_0_1px_rgba(159,239,0,.15),0_0_20px_var(--neon-glow)]">
@@ -148,7 +150,7 @@ export async function Sidebar({
           <ThemeToggle />
         </div>
       </div>
-    </aside>
+    </>
   );
 }
 

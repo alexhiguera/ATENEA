@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
+import { DIALOG_SHELL } from "@/components/ui/dialog-shell";
 import { type ActionResult, createBookmark } from "@/lib/bookmarks/actions";
 import type { BookmarkMeta } from "@/lib/bookmarks/fetch-meta";
 import { displayHost } from "@/lib/bookmarks/url";
 import type { Category } from "@/lib/supabase/types";
 import { MAX_TAGS_PER_BOOKMARK, normalizeTagName } from "@/lib/tags/helpers";
+import { cn } from "@/lib/utils";
 
 type Props = {
   /** false = cerrado. */
@@ -113,7 +115,7 @@ export function AddBookmarkDialog({ open, categories, onClose }: Props) {
       onCancel={onClose}
       onClose={onClose}
       aria-labelledby="add-dialog-title"
-      className="m-auto w-[min(520px,calc(100vw-2rem))] rounded-[14px] border border-line bg-panel p-0 text-txt backdrop:bg-[rgba(5,8,13,.72)] backdrop:backdrop-blur-sm"
+      className={cn(DIALOG_SHELL, "md:w-[min(520px,calc(100vw-2rem))]")}
     >
       <form onSubmit={onSubmit}>
         <div className="flex items-center justify-between border-b border-line px-5 py-[18px]">

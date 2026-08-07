@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { DIALOG_SHELL } from "@/components/ui/dialog-shell";
 import {
   type ActionResult,
   refetchMeta,
@@ -16,6 +17,7 @@ import {
 import { renderMarkdown } from "@/lib/markdown";
 import type { Category } from "@/lib/supabase/types";
 import { MAX_TAGS_PER_BOOKMARK, normalizeTagName } from "@/lib/tags/helpers";
+import { cn } from "@/lib/utils";
 import { FavoriteButton } from "./favorite-button";
 import { TagChip } from "./tag-chip";
 
@@ -158,7 +160,7 @@ export function BookmarkDetailDialog({
       onCancel={onClose}
       onClose={onClose}
       aria-labelledby="detail-dialog-title"
-      className="m-auto w-[min(680px,calc(100vw-2rem))] rounded-[14px] border border-line bg-panel p-0 text-txt backdrop:bg-[rgba(5,8,13,.72)] backdrop:backdrop-blur-sm"
+      className={cn(DIALOG_SHELL, "md:w-[min(680px,calc(100vw-2rem))]")}
     >
       {/* Cabecera */}
       <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-[16px]">

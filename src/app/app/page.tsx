@@ -1,3 +1,4 @@
+import { AppShell } from "@/components/layout/app-shell";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Topbar } from "@/components/layout/topbar";
 import { BookmarkLibrary } from "@/components/library/bookmark-library";
@@ -47,15 +48,20 @@ export default async function LibraryPage({
         : "todas las webs";
 
   return (
-    <div className="grid min-h-screen grid-cols-1 md:grid-cols-[250px_1fr]">
+    // En móvil una sola columna: la sidebar sale del flujo (drawer) y la
+    // navegación vive en la tab bar inferior que monta `AppShell`.
+    <div className="min-h-screen md:grid md:grid-cols-[250px_1fr]">
       <KeyboardShortcuts />
-      <Sidebar
-        activeCat={cat}
-        activeFav={favorite}
-        activeCollection={col ?? null}
-      />
+      <AppShell>
+        <Sidebar
+          activeCat={cat}
+          activeFav={favorite}
+          activeCollection={col ?? null}
+        />
+      </AppShell>
 
-      <main className="max-w-[1240px] px-[30px] pb-[60px] pt-[22px]">
+      {/* `pb` inferior deja hueco a la tab bar (56px + área segura). */}
+      <main className="max-w-[1240px] px-4 pb-[104px] pt-4 md:px-[30px] md:pb-[60px] md:pt-[22px]">
         <Topbar categories={categories} />
 
         <BookmarkLibrary

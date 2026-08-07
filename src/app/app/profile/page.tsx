@@ -30,7 +30,7 @@ export default async function ProfilePage() {
   });
 
   return (
-    <main className="mx-auto max-w-[640px] px-[30px] py-[40px]">
+    <main className="mx-auto max-w-[640px] px-4 py-8 md:px-[30px] md:py-[40px]">
       <Link
         href="/app"
         className="mb-7 inline-flex items-center gap-2 font-mono text-[12px] text-txt-dim transition-colors hover:text-neon"

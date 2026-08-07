@@ -89,9 +89,11 @@ export function BookmarkLibrary({
 
   return (
     <>
-      <div className="mb-5 mt-[26px] flex items-end justify-between gap-4 border-b border-line pb-4">
-        <div>
-          <h1 className="font-mono text-[24px] font-bold tracking-[-.01em] text-txt-bright">
+      {/* En móvil el título y los controles se apilan: en una fila no caben
+          sin que el selector de orden encoja hasta ser intocable. */}
+      <div className="mb-5 mt-5 flex flex-col items-stretch gap-3 border-b border-line pb-4 md:mt-[26px] md:flex-row md:items-end md:justify-between md:gap-4">
+        <div className="min-w-0">
+          <h1 className="font-mono text-[20px] font-bold tracking-[-.01em] text-txt-bright md:text-[24px]">
             <span className="text-neon">&gt;</span> {title}
           </h1>
           <div className="mt-[6px] font-mono text-[12px] text-txt-dim">
@@ -122,12 +124,12 @@ export function BookmarkLibrary({
           </div>
         </div>
 
-        <div className="flex items-center gap-[10px]">
+        <div className="flex shrink-0 items-center justify-between gap-[10px] md:justify-start">
           <select
             value={sort}
             onChange={(e) => changeSort(e.target.value as SortKey)}
             aria-label="Ordenar"
-            className="cursor-pointer rounded-lg border border-line bg-panel px-[11px] py-[9px] font-mono text-[12px] text-txt-dim focus:border-neon-dim focus:outline-none"
+            className="min-h-[44px] cursor-pointer rounded-lg border border-line bg-panel px-[11px] py-[9px] font-mono text-[12px] text-txt-dim focus:border-neon-dim focus:outline-none md:min-h-0"
           >
             <option value="recent">recientes ↓</option>
             <option value="alpha">alfabético A–Z</option>
@@ -167,7 +169,9 @@ export function BookmarkLibrary({
             : "Aún no has guardado nada. Pulsa «Añadir web» para empezar."}
         </div>
       ) : view === "cards" ? (
-        <div className="grid gap-[18px] [grid-template-columns:repeat(auto-fill,minmax(320px,1fr))]">
+        // `min(320px,100%)` evita que la pista mínima desborde en pantallas
+        // estrechas: por debajo de 320px la card se encoge en vez de salirse.
+        <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))] md:gap-[18px]">
           {sorted.map((b) => (
             <BookmarkCard
               key={b.id}
@@ -223,7 +227,7 @@ function ViewButton({
       aria-label={label}
       aria-pressed={active}
       className={cn(
-        "grid place-items-center rounded-md px-[9px] py-[7px] transition-colors",
+        "grid min-h-[38px] min-w-[44px] place-items-center rounded-md px-[9px] py-[7px] transition-colors md:min-h-0 md:min-w-0",
         active
           ? "bg-panel-2 text-neon shadow-[inset_0_0_0_1px_var(--line)]"
           : "text-txt-mute hover:text-txt",

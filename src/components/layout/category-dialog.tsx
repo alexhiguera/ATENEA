@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { ColorPicker } from "@/components/ui/color-picker";
+import { DIALOG_SHELL } from "@/components/ui/dialog-shell";
 import {
   type ActionResult,
   createCategory,
@@ -9,6 +10,7 @@ import {
 } from "@/lib/categories/actions";
 import { DEFAULT_CATEGORY_COLOR } from "@/lib/categories/helpers";
 import type { Category } from "@/lib/supabase/types";
+import { cn } from "@/lib/utils";
 
 export type DialogState =
   | { mode: "create" }
@@ -72,7 +74,7 @@ export function CategoryDialog({ state, onClose }: Props) {
       onCancel={onClose}
       onClose={onClose}
       aria-labelledby="cat-dialog-title"
-      className="m-auto w-[min(440px,calc(100vw-2rem))] rounded-[14px] border border-line bg-panel p-0 text-txt backdrop:bg-[rgba(5,8,13,.72)] backdrop:backdrop-blur-sm"
+      className={cn(DIALOG_SHELL, "md:w-[min(440px,calc(100vw-2rem))]")}
     >
       <form onSubmit={onSubmit}>
         <div className="flex items-center justify-between border-b border-line px-5 py-4">

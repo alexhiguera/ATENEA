@@ -10,6 +10,40 @@ Las versiones se alinearán con los hitos del [ROADMAP](./ROADMAP.md).
 
 ## [Sin publicar]
 
+### Capa móvil: navegación estilo app nativa — 2026-08-07
+
+La app era **inutilizable en móvil**: la sidebar se solapaba con el contenido.
+La causa era estructural, no un bug suelto — en `grid-cols-1` la sidebar pasaba a
+ser la primera fila a ancho completo, y con `sticky top-0 h-screen` quedaba
+fijada tapando la biblioteca. En toda la app (sin contar la landing) había
+**7 utilidades responsive**: la capa móvil nunca se había hecho.
+
+- **Decisión de alcance** (acordada con el mantenedor): se adoptan los
+  **patrones de UX móvil** de apps como Revolut —tab bar inferior, bottom
+  sheets, targets grandes— **conservando la identidad visual HackTheBox**. No se
+  toca la paleta, la tipografía ni `mockup.html`. `DESIGN_SYSTEM.md` se amplía
+  con una sección «Capa móvil» en vez de reescribirse.
+- **`AppShell`** (nuevo): drawer deslizante + fondo oscurecido + tab bar
+  inferior (Biblioteca · Favoritos · **+** · Perfil · Menú). La acción de añadir
+  reutiliza el evento `ADD_BOOKMARK_EVENT` que ya existía para el atajo `N`, así
+  que no hay acoplamiento nuevo. `Sidebar` pasa a devolver solo su contenido: el
+  contenedor lo pone el shell y se **renderiza una sola vez**, reposicionándose
+  con CSS (duplicarla habría repetido ids y formularios en el DOM).
+- **Modales como bottom sheet** en móvil. La clase compartida vive en
+  `components/ui/dialog-shell.ts` (los tres modales repetían la misma cadena).
+  Usa `dvh` en vez de `vh`: con `vh`, la barra de direcciones del navegador móvil
+  deja el modal cortado.
+- **Accesibilidad**: el drawer cerrado se oculta con `visibility`, no solo con
+  `transform` — un panel fuera de pantalla sigue siendo enfocable con el
+  tabulador. Targets mínimos de 44px, inputs a 16px en móvil (por debajo, iOS
+  Safari hace zoom al enfocar) y `env(safe-area-inset-bottom)` en la tab bar.
+- **Bug corregido durante los tests**: el cierre del drawer al navegar dependía
+  de la *identidad* del objeto `searchParams`, que cambia en cada render, así que
+  se cerraba justo al abrirlo. Sustituido por comparación del valor serializado
+  durante el render (patrón de React para reaccionar a cambios de props), sin
+  `useEffect`.
+- Tests: +6 (`app-shell.test.tsx`). Total 105.
+
 ### Despliegue en Vercel y previsualizaciones reales — 2026-08-07
 
 - **Producción en Vercel** (`atenea-nu.vercel.app`) conectada a **Supabase

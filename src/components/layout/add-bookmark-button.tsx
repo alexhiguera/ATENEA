@@ -25,7 +25,9 @@ export function AddBookmarkButton({ categories }: Props) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-[10px] bg-neon px-[18px] py-[13px] text-[14px] font-bold text-bg shadow-neon-glow transition-colors hover:bg-[#b4ff1a] active:scale-[.97]"
+        // En móvil esta acción vive en el centro de la tab bar (AppShell), así
+        // que aquí se oculta. El diálogo sigue montado y lo abre el evento.
+        className="hidden cursor-pointer items-center gap-2 whitespace-nowrap rounded-[10px] bg-neon px-[18px] py-[13px] text-[14px] font-bold text-bg shadow-neon-glow transition-colors hover:bg-[#b4ff1a] active:scale-[.97] md:inline-flex"
       >
         <svg
           width="15"

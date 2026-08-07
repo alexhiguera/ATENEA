@@ -196,12 +196,49 @@ El usuario puede elegir cualquier color al crear categorías personalizadas.
 
 ---
 
+## 📱 Capa móvil
+
+La identidad visual **no cambia** entre móvil y escritorio: mismos tokens, mismo
+verde neón, misma tipografía. Lo que cambia es la **navegación**, siguiendo
+patrones de app nativa (el referente es Revolut) para que todo quede al alcance
+del pulgar.
+
+**Breakpoint único: `md` (768px).** Por debajo, móvil; por encima, escritorio.
+Evitamos multiplicar breakpoints: dos layouts bien resueltos valen más que cinco
+a medias.
+
+| Elemento | < 768px | ≥ 768px |
+|---|---|---|
+| Sidebar | Drawer deslizante desde la izquierda, con fondo oscurecido | Columna fija de 250px |
+| Navegación principal | Tab bar inferior fija | Sidebar |
+| Acción «Añadir web» | Botón circular neón en el centro de la tab bar | Botón en la topbar |
+| Modales | *Bottom sheet* (pegado abajo, ancho completo, esquinas superiores redondeadas) | Modal centrado |
+| Rejilla de cards | 1 columna | `auto-fill` desde 320px |
+| Padding del contenido | 16px | 30px |
+
+Reglas de la capa móvil:
+
+- **Una sola instancia de cada componente.** La sidebar se reposiciona con CSS,
+  no se renderiza dos veces: duplicar el DOM traería ids y formularios repetidos.
+- **`dvh` en vez de `vh`** en modales: la barra de direcciones del navegador
+  móvil cambia la altura del viewport y `vh` deja el contenido cortado.
+- **Targets táctiles de 44px** como mínimo (Apple HIG). Los controles que en
+  escritorio son más compactos usan `min-h-[44px] md:min-h-0`.
+- **`text-[16px]` en los inputs de móvil**: por debajo de 16px, iOS Safari hace
+  zoom automático al enfocar el campo.
+- **Área segura**: la tab bar añade `pb-[env(safe-area-inset-bottom)]` para no
+  quedar bajo la barra de gestos del iPhone.
+- **`visibility` para ocultar el drawer**, no solo `transform`: un panel movido
+  fuera de pantalla sigue siendo enfocable con el tabulador.
+
+---
+
 ## ♿ Accesibilidad
 
 - Contraste mínimo AA entre texto y fondo (el texto `--txt` sobre `--bg` cumple).
 - No depender solo del color: los estados llevan texto (LIVE/DOWN) además de color.
 - Foco visible en todos los elementos interactivos.
-- Targets táctiles de al menos 40px en móvil.
+- Targets táctiles de al menos 44px en móvil (ver «Capa móvil»).
 - Soporte de `prefers-reduced-motion`.
 
 ---
