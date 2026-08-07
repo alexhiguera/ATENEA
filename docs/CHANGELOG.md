@@ -10,6 +10,57 @@ Las versiones se alinearán con los hitos del [ROADMAP](./ROADMAP.md).
 
 ## [Sin publicar]
 
+### Perfiles: nombre de usuario y avatar generado — 2026-08-07
+
+Primera pieza pensada para el **sistema colaborativo futuro**: hasta ahora la
+identidad de una cuenta era su email, que no sirve para compartir.
+
+- **Migración `20260807010000`**: tabla `profiles` (`username`, `avatar_seed`)
+  ligada a `auth.users`, con RLS —lectura para autenticados (hará falta para
+  resolver el nombre de otras personas), escritura solo del propio dueño—.
+  El trigger `on_auth_user_created` pasa a crear también el perfil, y se hace
+  backfill de las cuentas anteriores.
+- **La unicidad se impone en la base de datos**, con un índice único sobre
+  `lower(username)`, no en la aplicación. Comprobar «¿está libre?» y luego
+  escribir es una condición de carrera: dos altas simultáneas con el mismo
+  nombre pasarían ambas la comprobación. La server action solo traduce el error
+  `23505` a un mensaje legible. La unicidad es **insensible a mayúsculas**:
+  «Alex» y «alex» son la misma persona.
+- **El email no se sustituye.** Mientras no haya nombre elegido, es lo que se
+  muestra en primer plano; al elegir uno, el nombre pasa a primera línea y el
+  email baja a la segunda, pero sigue visible y sigue viviendo en `auth.users`.
+  Hay un test que fija esta regla.
+- **Nombre y avatar se editan tocándolos** en Perfil, sin pantalla aparte.
+  Formato: 3–24 caracteres, empieza por letra, minúsculas, dígitos, guion y
+  guion bajo; con lista de nombres reservados (`admin`, `api`, rutas de la
+  app…). Validado en cliente para dar mensaje inmediato y en la BD con un
+  `check`, que es el que manda.
+- **Avatares generados, no subidos** — decisión de sostenibilidad tomada antes
+  de commitear la versión con imágenes. ATENEA es gratuita y de código abierto,
+  así que su coste no puede crecer con el número de usuarios: no hay bucket, no
+  hay imágenes servidas y no hay contenido subido que moderar. Solo se guarda
+  una **semilla de 8 caracteres hex** (`profiles.avatar_seed`) desde la que se
+  reconstruye el dibujo idéntico en todas partes.
+  - **Dos fuentes de aleatoriedad, por motivos opuestos** (`avatar.ts`):
+    `randomSeed()` usa `crypto.getRandomValues` —CSPRNG— porque al sortear un
+    avatar interesa la máxima entropía real, y `Math.random()` no la garantiza.
+    `mulberry32` es determinista y pinta la rejilla: tiene que dar siempre el
+    mismo resultado o el avatar cambiaría en cada recarga.
+  - Rejilla de 8×8 **simétrica respecto al eje vertical**: un sorteo célula a
+    célula sin simetría produce manchas que el ojo no distingue entre sí; con
+    espejo cada avatar tiene silueta propia. Los colores salen de la paleta de
+    la app (los mismos acentos de las categorías por defecto), lo que evita que
+    parezca ruido de televisión.
+  - Se dibuja en **SVG** (`PixelAvatar`), no en canvas: nítido a cualquier
+    tamaño, renderizable en servidor y sin JavaScript en cliente.
+  - La semilla se sortea **en el servidor**: si viniera del cliente, cualquiera
+    podría fijar la de otra persona llamando a la server action.
+  - El avatar aparece también en el pie de la sidebar, que ahora muestra el
+    nombre elegido en vez del email.
+- Tests: +30 (`helpers.test.ts`, `avatar.test.ts`, `profile-identity.test.tsx`),
+  incluidos determinismo del PRNG, uniformidad de su reparto, simetría de la
+  rejilla y ausencia de colisiones en 2.000 semillas. Total 143.
+
 ### Capa móvil: navegación estilo app nativa — 2026-08-07
 
 La app era **inutilizable en móvil**: la sidebar se solapaba con el contenido.

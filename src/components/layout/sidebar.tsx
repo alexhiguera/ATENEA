@@ -4,12 +4,15 @@
 
 import Link from "next/link";
 import { TagChip } from "@/components/library/tag-chip";
+import { PixelAvatar } from "@/components/profile/pixel-avatar";
 import { signOut } from "@/lib/auth/actions";
 import {
   countAllBookmarks,
   listCategoriesWithCounts,
 } from "@/lib/categories/queries";
 import { listCollectionsWithCounts } from "@/lib/collections/queries";
+import { displayName } from "@/lib/profile/helpers";
+import { getOwnProfile } from "@/lib/profile/queries";
 import { createClient } from "@/lib/supabase/server";
 import { listTagsWithCounts } from "@/lib/tags/queries";
 import { CategoryNav } from "./category-nav";
@@ -35,14 +38,17 @@ export async function Sidebar({
     {
       data: { user },
     },
+    profile,
   ] = await Promise.all([
     listCategoriesWithCounts(),
     countAllBookmarks(),
     listTagsWithCounts(),
     listCollectionsWithCounts(),
     supabase.auth.getUser(),
+    getOwnProfile(),
   ]);
-  const email = user?.email ?? "cuenta";
+  // El nombre elegido manda sobre el email, igual que en Perfil.
+  const label = displayName(profile?.username ?? null, user?.email ?? null);
 
   return (
     // El contenedor (columna fija en escritorio, drawer en móvil) lo pone
@@ -126,12 +132,12 @@ export async function Sidebar({
           href="/app/profile"
           className="flex items-center gap-[10px] rounded-lg px-2 py-2 transition-colors hover:bg-panel"
         >
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line bg-panel-2 font-mono text-[13px] font-bold uppercase text-neon">
-            {email.charAt(0)}
+          <span className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full border border-line">
+            <PixelAvatar seed={profile?.avatar_seed ?? null} size={32} />
           </span>
           <span className="min-w-0">
             <span className="block truncate font-mono text-[12px] text-txt">
-              {email}
+              {label}
             </span>
             <span className="block font-mono text-[10.5px] text-txt-mute">
               {totalCount} entradas · ver perfil

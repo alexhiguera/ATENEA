@@ -3,10 +3,12 @@ import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/app-shell";
 import { Sidebar } from "@/components/layout/sidebar";
 import { TagChip } from "@/components/library/tag-chip";
+import { ProfileIdentity } from "@/components/profile/profile-identity";
 import { relativeTime } from "@/lib/bookmarks/format";
 import { getLibraryStats } from "@/lib/bookmarks/stats";
 import { listCategoriesWithCounts } from "@/lib/categories/queries";
 import { listCollectionsWithCounts } from "@/lib/collections/queries";
+import { getOwnProfile } from "@/lib/profile/queries";
 import { createClient } from "@/lib/supabase/server";
 import { listTagsWithCounts } from "@/lib/tags/queries";
 
@@ -21,11 +23,12 @@ export default async function ProfilePage() {
   // El middleware ya protege /app, pero nos aseguramos el tipo no nulo.
   if (!user) redirect("/login");
 
-  const [stats, categories, collections, tags] = await Promise.all([
+  const [stats, categories, collections, tags, profile] = await Promise.all([
     getLibraryStats(),
     listCategoriesWithCounts(),
     listCollectionsWithCounts(),
     listTagsWithCounts(),
+    getOwnProfile(),
   ]);
 
   const memberSince = new Date(user.created_at).toLocaleDateString("es-ES", {
@@ -50,20 +53,12 @@ export default async function ProfilePage() {
       }
     >
       <main className="mx-auto w-full max-w-[680px] px-4 pb-[104px] pt-6 md:px-[30px] md:pb-[60px] md:pt-[40px]">
-        {/* Identidad */}
-        <header className="mb-5 flex items-center gap-4">
-          <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full border border-line bg-panel-2 font-mono text-[26px] font-bold uppercase text-neon shadow-[0_0_0_1px_rgba(159,239,0,.15),0_0_24px_var(--neon-glow)]">
-            {(user.email ?? "?").charAt(0)}
-          </span>
-          <div className="min-w-0">
-            <h1 className="truncate text-[19px] font-semibold leading-tight text-txt-bright md:text-[22px]">
-              {user.email}
-            </h1>
-            <p className="mt-[3px] font-mono text-[11.5px] text-txt-mute">
-              miembro desde {memberSince}
-            </p>
-          </div>
-        </header>
+        <ProfileIdentity
+          username={profile?.username ?? null}
+          avatarSeed={profile?.avatar_seed ?? "00000000"}
+          email={user.email ?? null}
+          memberSince={memberSince}
+        />
 
         {/* Cifras principales: 2 columnas en móvil, 4 en escritorio. */}
         <div className="mb-3 grid grid-cols-2 gap-3 md:grid-cols-4">

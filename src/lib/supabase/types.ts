@@ -45,6 +45,21 @@ export type Collection = {
   created_at: string;
 };
 
+/**
+ * Perfil público. `username` es opcional: mientras sea null, la interfaz sigue
+ * mostrando el email (que vive en `auth.users`, no aquí).
+ *
+ * `avatar_seed` no es una imagen: son 8 caracteres hex desde los que se dibuja
+ * la rejilla de píxeles (ver `lib/profile/avatar.ts`).
+ */
+export type Profile = {
+  id: string;
+  username: string | null;
+  avatar_seed: string;
+  created_at: string;
+  updated_at: string;
+};
+
 type Insert<T, Optional extends keyof T> = Omit<T, Optional> &
   Partial<Pick<T, Optional>>;
 
@@ -93,6 +108,15 @@ export type Database = {
         Row: Collection;
         Insert: Insert<Collection, "id" | "created_at" | "owner_id">;
         Update: Partial<Collection>;
+        Relationships: [];
+      };
+      profiles: {
+        Row: Profile;
+        Insert: Insert<
+          Profile,
+          "username" | "avatar_seed" | "created_at" | "updated_at"
+        >;
+        Update: Partial<Profile>;
         Relationships: [];
       };
       collection_bookmarks: {
