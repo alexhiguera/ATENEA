@@ -1,7 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { ADD_BOOKMARK_EVENT } from "@/components/library/keyboard-shortcuts";
 import { AppShell } from "./app-shell";
 
 vi.mock("next/navigation", () => ({
@@ -62,16 +61,14 @@ describe("AppShell", () => {
     expect(document.body.style.overflow).not.toBe("hidden");
   });
 
-  it("el botón central emite el evento que abre «Añadir web»", async () => {
-    const user = userEvent.setup();
-    const onAdd = vi.fn();
-    window.addEventListener(ADD_BOOKMARK_EVENT, onAdd);
+  // El alta es una pantalla, no un modal: en móvil una ventana emergente
+  // taparía la tab bar.
+  it("el botón central lleva a la pantalla de alta", () => {
     renderShell();
-
-    await user.click(screen.getByRole("button", { name: "Añadir web" }));
-    expect(onAdd).toHaveBeenCalledTimes(1);
-
-    window.removeEventListener(ADD_BOOKMARK_EVENT, onAdd);
+    expect(screen.getByRole("link", { name: "Añadir web" })).toHaveAttribute(
+      "href",
+      "/app/nuevo",
+    );
   });
 
   // El fallo del diseño anterior: el cajón lateral tapaba la tab bar, así que
@@ -84,7 +81,7 @@ describe("AppShell", () => {
 
     expect(screen.getByRole("link", { name: "Biblioteca" })).toBeVisible();
     expect(screen.getByRole("link", { name: "Favoritos" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "Añadir web" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Añadir web" })).toBeVisible();
     expect(screen.getByRole("link", { name: "Perfil" })).toBeVisible();
   });
 

@@ -55,8 +55,20 @@ fijada tapando la biblioteca. En toda la app (sin contar la landing) había
   - **Perfil usa el mismo armazón** que la biblioteca: conserva la tab bar en
     móvil y gana sidebar en escritorio (no la tenía). Fuera el enlace
     «← volver», que hacía que la pantalla se comportara como un emergente.
-- Tests: +8 (`app-shell.test.tsx`), incluido uno que fija la regla de que la tab
-  bar siga accesible con la hoja abierta. Total 107.
+- **El alta deja de ser un modal**: `/app/nuevo` es una pantalla propia con el
+  mismo armazón, así que conserva la tab bar. `AddBookmarkDialog` se elimina y
+  su formulario se extrae a `AddBookmarkForm`, con un solo camino de código para
+  móvil y escritorio (mantener modal en PC y pantalla en móvil habría duplicado
+  la lógica del formulario). Los tres accesos —botón de la topbar, botón central
+  de la tab bar y atajo `N`— pasan a navegar; el evento `ADD_BOOKMARK_EVENT` ya
+  no hace falta y desaparece.
+- **Título y descripción editables al crear una entrada** (móvil y escritorio).
+  Antes solo se mostraban en la vista previa y se guardaban tal cual venían de
+  Microlink, sin posibilidad de corregirlos. El prefill **no pisa lo que el
+  usuario ya haya escrito**.
+- Tests: +12 (`app-shell.test.tsx`, `add-bookmark-form.test.tsx`), incluidos uno
+  que fija la regla de que la tab bar siga accesible con la hoja abierta y otro
+  que cubre el prefill no destructivo. Total 111.
 
 ### Despliegue en Vercel y previsualizaciones reales — 2026-08-07
 

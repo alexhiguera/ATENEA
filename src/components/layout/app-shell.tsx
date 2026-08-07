@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ADD_BOOKMARK_EVENT } from "@/components/library/keyboard-shortcuts";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -108,11 +107,8 @@ export function AppShell({ children }: Props) {
         </TabLink>
 
         <div className="flex flex-1 items-center justify-center">
-          <button
-            type="button"
-            onClick={() =>
-              window.dispatchEvent(new CustomEvent(ADD_BOOKMARK_EVENT))
-            }
+          <Link
+            href="/app/nuevo"
             aria-label="Añadir web"
             className="-mt-5 grid h-14 w-14 place-items-center rounded-full bg-neon text-bg shadow-neon-glow transition-transform active:scale-95 motion-reduce:transition-none"
           >
@@ -128,7 +124,7 @@ export function AppShell({ children }: Props) {
             >
               <path d="M12 5v14M5 12h14" />
             </svg>
-          </button>
+          </Link>
         </div>
 
         <TabLink href="/app/profile" active={isProfile} label="Perfil">

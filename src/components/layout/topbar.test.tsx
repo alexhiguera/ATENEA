@@ -9,11 +9,13 @@ vi.mock("next/navigation", () => ({
 }));
 
 describe("Topbar", () => {
-  it("muestra el buscador y el botón de añadir", () => {
-    render(<Topbar categories={[]} />);
+  it("muestra el buscador y el acceso al alta", () => {
+    render(<Topbar />);
     expect(screen.getByLabelText("Buscar")).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: /añadir web/i }),
-    ).toBeInTheDocument();
+    // Es un enlace a una pantalla propia, ya no un botón que abre un modal.
+    expect(screen.getByRole("link", { name: /añadir web/i })).toHaveAttribute(
+      "href",
+      "/app/nuevo",
+    );
   });
 });

@@ -62,7 +62,7 @@ export default async function LibraryPage({
 
       {/* `pb` inferior deja hueco a la tab bar (56px + área segura). */}
       <main className="max-w-[1240px] px-4 pb-[104px] pt-4 md:px-[30px] md:pb-[60px] md:pt-[22px]">
-        <Topbar categories={categories} />
+        <Topbar />
 
         <BookmarkLibrary
           bookmarks={bookmarks}
